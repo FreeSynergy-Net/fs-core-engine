@@ -1,0 +1,13 @@
+[package]
+name = "fs-core-engine-contract"
+description = "The draw contract of the FreeSynergy display engines: the scene of one window (bound, displayed values only), its trusted layer and the engine draw port (contract only)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+fs-kernel-types = { version = "0.2.6", registry = "freesynergy" }

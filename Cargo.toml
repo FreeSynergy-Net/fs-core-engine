@@ -1,0 +1,15 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/fs-core-engine-contract",
+    "crates/fs-core-engine-kit",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+authors = ["FreeSynergy <support@freesynergy.net>"]
+repository = "https://github.com/FreeSynergy-Net/fs-core-engine"
+# The floor of the whole release line (data/msrv.toml of fs-tool-release).
+rust-version = "1.95"

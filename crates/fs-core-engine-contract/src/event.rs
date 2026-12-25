@@ -1,0 +1,63 @@
+//! The events the engine hands back: a gesture on a node. A gesture carries only its own data, never a window, a record or an action:
+//! what a gesture means is decided above the scene.
+//!
+//! Pattern: Value object (closed enum of gestures).
+//!
+//! Written with AI help (Claude Sonnet 5.5).
+
+use crate::names::{DisplayText, KeyName};
+use crate::node::{NodeId, TrustedNodeId};
+
+/// A point in logical pixels, relative to the window.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Point {
+    /// Horizontal position.
+    pub x: i32,
+    /// Vertical position.
+    pub y: i32,
+}
+
+/// What happened to a node.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Gesture {
+    /// The pointer went down.
+    Press(Point),
+    /// The pointer went up.
+    Release(Point),
+    /// The pointer moved.
+    Move(Point),
+    /// A scroll step.
+    Scroll {
+        /// Horizontal steps.
+        horizontal: i32,
+        /// Vertical steps.
+        vertical: i32,
+    },
+    /// A key went down.
+    Key(KeyName),
+    /// Text was typed.
+    TextInput(DisplayText),
+    /// The node got the focus.
+    FocusIn,
+    /// The node lost the focus.
+    FocusOut,
+}
+
+/// One event of a window: the node and the gesture on it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SceneEvent {
+    /// The node the gesture happened on.
+    pub node: NodeId,
+    /// The gesture.
+    pub gesture: Gesture,
+}
+
+/// One event of the trusted layer: the trusted node and the gesture on it. It travels on its own path and is answered only on the
+/// connection of the compositor.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TrustedEvent {
+    /// The trusted node the gesture happened on.
+    pub node: TrustedNodeId,
+    /// The gesture.
+    pub gesture: Gesture,
+}

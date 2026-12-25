@@ -1,0 +1,134 @@
+//! The refusals of the scene contract: stable codes with typed parameters, never a sentence (ADR 0057). The program words them under
+//! the key `core-engine-error-<code>`.
+//!
+//! Pattern: Value object + catalog (`ErrorCode` of fs-kernel-types).
+//!
+//! Written with AI help (Claude Sonnet 5.5).
+
+use fs_kernel_types::coded::{Coded, ErrorCode};
+
+/// The stable codes of the scene contract. Variants are never renamed or reused.
+#[non_exhaustive]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SceneCode {
+    /// `{what}`: a name is empty, too long or not kebab case (`a-z`, `0-9`, single `-`).
+    NameBad,
+    /// `{length, ceiling}`: a displayed text is above its ceiling.
+    TextTooLong,
+    /// `{field, value, ceiling}`: a geometry value is above its code ceiling.
+    GeometryBad,
+    /// `{depth, ceiling}`: the tree is deeper than the bound.
+    SceneTooDeep,
+    /// `{nodes, ceiling}`: the tree has more nodes than the bound.
+    SceneTooLarge,
+    /// `{count, ceiling}`: one node has more children or more slots than the bound.
+    NodeTooWide,
+    /// `{node}`: a client node carries an id of the trusted range.
+    ClientNodeInTrustedRange,
+    /// `{block}`: a node of the client tree names a block that only the trusted layer may draw.
+    TrustedNodeInClientTree,
+    /// A non-empty trusted layer arrived on a connection whose audience is not the compositor.
+    TrustedLayerNeedsCompositorAudience,
+    /// The trusted events were asked for on a connection whose audience is not the compositor.
+    TrustedEventsNeedCompositorAudience,
+    /// `{node}`: two nodes of the tree have the same id.
+    NodeIdTwice,
+    /// `{field, value, ceiling}`: a bound given as data is 0 or above its code ceiling.
+    BoundsBad,
+    /// `{block}`: the engine cannot draw this block name.
+    BlockUnsupported,
+    /// `{width, height}`: the engine cannot draw at this size.
+    SizeUnsupported,
+    /// `{failure}`: the engine could not draw this scene for a reason of its own (device lost, out of memory, driver error). The word
+    /// is the closed [`EngineFailure`]; no free text, no path. Distinct from `size-unsupported` (the scene asks for more than the
+    /// capabilities say) and from the scene refusals (the scene itself is bad).
+    EngineFailed,
+    /// The connection named a draw target that is not one of its own (opened by another connection or never opened). Answered by the
+    /// engine host to `draw`; the event paths answer an empty list instead, so nothing leaks about other windows.
+    TargetNotYours,
+}
+
+impl ErrorCode for SceneCode {
+    const PREFIX: &'static str = "core-engine-error-";
+    const ALL: &'static [Self] = &[
+        Self::NameBad,
+        Self::TextTooLong,
+        Self::GeometryBad,
+        Self::SceneTooDeep,
+        Self::SceneTooLarge,
+        Self::NodeTooWide,
+        Self::ClientNodeInTrustedRange,
+        Self::TrustedNodeInClientTree,
+        Self::TrustedLayerNeedsCompositorAudience,
+        Self::TrustedEventsNeedCompositorAudience,
+        Self::NodeIdTwice,
+        Self::BoundsBad,
+        Self::BlockUnsupported,
+        Self::SizeUnsupported,
+        Self::EngineFailed,
+        Self::TargetNotYours,
+    ];
+
+    fn as_str(self) -> &'static str {
+        match self {
+            Self::NameBad => "name-bad",
+            Self::TextTooLong => "text-too-long",
+            Self::GeometryBad => "geometry-bad",
+            Self::SceneTooDeep => "scene-too-deep",
+            Self::SceneTooLarge => "scene-too-large",
+            Self::NodeTooWide => "node-too-wide",
+            Self::ClientNodeInTrustedRange => "client-node-in-trusted-range",
+            Self::TrustedNodeInClientTree => "trusted-node-in-client-tree",
+            Self::TrustedLayerNeedsCompositorAudience => "trusted-layer-needs-compositor-audience",
+            Self::TrustedEventsNeedCompositorAudience => "trusted-events-need-compositor-audience",
+            Self::NodeIdTwice => "node-id-twice",
+            Self::BoundsBad => "bounds-bad",
+            Self::BlockUnsupported => "block-unsupported",
+            Self::SizeUnsupported => "size-unsupported",
+            Self::EngineFailed => "engine-failed",
+            Self::TargetNotYours => "target-not-yours",
+        }
+    }
+}
+
+/// A refusal of the scene contract: a code with typed parameters.
+pub type SceneRefusal = Coded<SceneCode>;
+
+/// A refusal without parameters.
+#[must_use]
+pub fn refuse(code: SceneCode) -> SceneRefusal {
+    Coded::new(code)
+}
+
+/// Why an engine failed on its own. Closed: the one parameter word of `engine-failed`.
+#[non_exhaustive]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum EngineFailure {
+    /// The graphics device was lost.
+    DeviceLost,
+    /// The engine ran out of memory.
+    OutOfMemory,
+    /// The driver reported an error.
+    DriverError,
+    /// Any other engine-side failure.
+    Other,
+}
+
+impl EngineFailure {
+    /// The kebab-case word of the failure.
+    #[must_use]
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::DeviceLost => "device-lost",
+            Self::OutOfMemory => "out-of-memory",
+            Self::DriverError => "driver-error",
+            Self::Other => "other",
+        }
+    }
+}
+
+/// The refusal `engine-failed` with its one parameter `failure`.
+#[must_use]
+pub fn engine_failed(failure: EngineFailure) -> SceneRefusal {
+    refuse(SceneCode::EngineFailed).with_text("failure", failure.as_str())
+}

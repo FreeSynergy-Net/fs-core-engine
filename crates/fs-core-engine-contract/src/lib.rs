@@ -1,0 +1,46 @@
+//! `fs-core-engine-contract`: the ONE draw contract of the display engines (the compositor is its caller). A window is one [`Scene`]: a look, a tree of [`Node`]s whose slots
+//! hold values that are already bound and displayed, and a [`TrustedLayer`] only the compositor fills. The engine draws it
+//! ([`EngineDraw`]) and hands back gestures ([`SceneEvent`]).
+//!
+//! What is NOT here, by design: no record id, no reference, no action, no window handle, no component crate, no wire. A secret is
+//! only [`SlotValue::Masked`]. A gesture carries only its own data. The trusted layer is plain data, drawn last, and accepted only on a connection whose audience is `Compositor` (`Scene::check_for`, which every engine calls first);
+//! a client node in the trusted id range, or a trusted block name in the client tree, is refused by `Scene::check`.
+//!
+//! Input is routed by the one function `route_input`: while a prompt is open, keys and text stay grabbed by the prompt, but a positioned
+//! press outside the prompt (and outside the other trusted regions) still reaches the client.
+//!
+//! Pattern: Port (a trait with data-only types) around a Composite scene.
+//!
+//! Written with AI help (Claude Sonnet 5.5).
+
+#![deny(missing_docs)]
+#![warn(clippy::pedantic)]
+
+mod draw;
+mod event;
+mod geometry;
+mod names;
+mod node;
+mod refusal;
+mod route;
+mod scene;
+mod trusted;
+
+pub use draw::{
+    DrawStep, DrawTarget, EngineCapabilities, EngineDraw, Frame, FrameFormat, MaxSize, draw_order,
+};
+pub use event::{Gesture, Point, SceneEvent, TrustedEvent};
+pub use geometry::{EXTENT_CODE_CEILING, Geometry, POSITION_CODE_CEILING};
+pub use names::{
+    BlockName, DisplayText, IconName, KeyName, LookName, NAME_MAX, PictureName, SlotName, TEXT_MAX,
+};
+pub use node::{
+    Node, NodeId, NodeState, Slot, SlotValue, StateFlag, TRUSTED_RANGE_START, TrustedNodeId,
+};
+pub use refusal::{EngineFailure, SceneCode, SceneRefusal, engine_failed, refuse};
+pub use route::{RawInput, Routed, route_input};
+pub use scene::{
+    CheckedScene, DEPTH_CODE_CEILING, NODES_CODE_CEILING, Scene, SceneBounds, TRUSTED_BLOCK_PREFIX,
+    WIDTH_CODE_CEILING,
+};
+pub use trusted::{AiMark, ConnectionAudience, FrameFace, PromptFace, PromptKind, TrustedLayer};

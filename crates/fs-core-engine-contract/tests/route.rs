@@ -1,0 +1,148 @@
+//! Rows of the input routing: the trusted layer gets what is meant for it (focus grab, first pick), a client gets the rest, and
+//! the trusted event path is answered only to the compositor.
+//!
+//! Pattern: Example-based rows over the pure function `route_input`.
+//!
+//! Written with AI help (Claude Sonnet 5.5).
+
+mod common;
+
+use common::{node, scene, trusted_with_prompt};
+use fs_core_engine_contract::{
+    DisplayText, Geometry, Gesture, KeyName, Node, NodeId, NodeState, Point, PromptKind, RawInput,
+    Routed, Scene, SceneEvent, StateFlag, TrustedEvent, TrustedNodeId, route_input,
+};
+
+/// A window with one client node `2` at (10, 10, 80, 60), which lies below the prompt and the safe zone points used here.
+fn client_scene() -> Scene {
+    let child = Node::new(
+        NodeId::new(2),
+        fs_core_engine_contract::BlockName::parse("button").unwrap(),
+        Geometry::new(10, 10, 80, 60).unwrap(),
+    );
+    scene(node(1, "window").with_child(child))
+}
+
+fn press(x: i32, y: i32) -> RawInput {
+    RawInput {
+        position: Some(Point { x, y }),
+        gesture: Gesture::Press(Point { x, y }),
+    }
+}
+
+fn trusted_event(node: TrustedNodeId, gesture: Gesture) -> Routed {
+    Routed::Trusted(TrustedEvent { node, gesture })
+}
+
+#[test]
+fn text_into_an_open_vault_prompt_goes_to_the_prompt_never_to_a_client() {
+    let mut scene = client_scene();
+    scene.trusted = trusted_with_prompt(PromptKind::Vault);
+    let text = Gesture::TextInput(DisplayText::new("secret").unwrap());
+    for gesture in [text.clone(), Gesture::Key(KeyName::parse("enter").unwrap())] {
+        let routed = route_input(
+            &scene,
+            RawInput {
+                position: None,
+                gesture: gesture.clone(),
+            },
+        );
+        assert_eq!(routed, trusted_event(TrustedNodeId::PROMPT, gesture));
+    }
+    let positioned = RawInput {
+        position: Some(Point { x: 50, y: 50 }),
+        gesture: text.clone(),
+    };
+    assert_eq!(
+        route_input(&scene, positioned),
+        trusted_event(TrustedNodeId::PROMPT, text)
+    );
+}
+
+#[test]
+fn a_press_on_the_door_prompt_over_a_client_node_goes_to_the_trusted_layer() {
+    let mut scene = client_scene();
+    scene.trusted = trusted_with_prompt(PromptKind::Door);
+    let routed = route_input(&scene, press(50, 30));
+    assert!(
+        matches!(routed, Routed::Trusted(TrustedEvent { node, .. }) if node == TrustedNodeId::PROMPT)
+    );
+}
+
+#[test]
+fn without_a_prompt_a_press_on_a_client_node_goes_to_the_client() {
+    let scene = client_scene();
+    let routed = route_input(&scene, press(50, 30));
+    assert_eq!(
+        routed,
+        Routed::Client(SceneEvent {
+            node: NodeId::new(2),
+            gesture: Gesture::Press(Point { x: 50, y: 30 })
+        })
+    );
+    assert_eq!(route_input(&scene, press(5, 90)), Routed::Dropped);
+}
+
+#[test]
+fn a_press_inside_the_safe_zone_or_the_frame_over_a_client_node_goes_to_the_trusted_layer() {
+    let mut scene = client_scene();
+    // Safe zone (0, 4, 100, 4): the client node 1 covers it too (0, 0, 100, 40).
+    let zone = route_input(&scene, press(50, 5));
+    assert!(
+        matches!(zone, Routed::Trusted(TrustedEvent { node, .. }) if node == TrustedNodeId::SAFE_ZONE)
+    );
+    let frame = route_input(&scene, press(50, 1));
+    assert!(
+        matches!(frame, Routed::Trusted(TrustedEvent { node, .. }) if node == TrustedNodeId::FRAME)
+    );
+    scene.trusted = fs_core_engine_contract::TrustedLayer::empty();
+    assert!(matches!(
+        route_input(&scene, press(50, 5)),
+        Routed::Client(_)
+    ));
+}
+
+#[test]
+fn the_topmost_client_node_wins_and_a_miss_is_dropped() {
+    let scene = client_scene();
+    let hit = route_input(&scene, press(50, 30));
+    assert!(matches!(hit, Routed::Client(SceneEvent { node, .. }) if node == NodeId::new(2)));
+    assert_eq!(route_input(&scene, press(500, 500)), Routed::Dropped);
+}
+
+#[test]
+fn a_key_without_a_prompt_goes_to_the_focused_node_or_is_dropped() {
+    let focused = Node::new(
+        NodeId::new(3),
+        fs_core_engine_contract::BlockName::parse("field").unwrap(),
+        Geometry::new(0, 0, 10, 10).unwrap(),
+    )
+    .with_state(NodeState::default().with(StateFlag::Focused));
+    let scene = scene(node(1, "window").with_child(focused));
+    let key = Gesture::Key(KeyName::parse("a").unwrap());
+    let routed = route_input(
+        &scene,
+        RawInput {
+            position: None,
+            gesture: key.clone(),
+        },
+    );
+    assert_eq!(
+        routed,
+        Routed::Client(SceneEvent {
+            node: NodeId::new(3),
+            gesture: key.clone()
+        })
+    );
+    let none = client_scene();
+    assert_eq!(
+        route_input(
+            &none,
+            RawInput {
+                position: None,
+                gesture: key
+            }
+        ),
+        Routed::Dropped
+    );
+}

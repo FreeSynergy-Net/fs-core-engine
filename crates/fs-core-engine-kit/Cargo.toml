@@ -1,0 +1,13 @@
+[package]
+name = "fs-core-engine-kit"
+description = "The fakes of the FreeSynergy engine draw contract (a recording draw engine and a fake engine host) for tests and conformance rows (never a normal dependency of a product crate)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+fs-core-engine-contract = { path = "../fs-core-engine-contract", version = "0.1.0" }

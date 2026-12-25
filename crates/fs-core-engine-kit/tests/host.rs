@@ -191,5 +191,5 @@ fn the_audience_scan_sees_a_second_source() {
         "fn owns(",
         "fn leak() -> ConnectionAudience { ConnectionAudience::Compositor }\n    fn owns(",
     );
-    assert_eq!(!audience_problems(&second_build).len(), 0);
+    assert_eq!(audience_problems(&second_build).len(), 1);
 }

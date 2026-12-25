@@ -10,7 +10,7 @@ use common::{node, scene};
 use fs_core_engine_contract::{
     ConnectionAudience, SceneCode, SceneRefusal, TRUSTED_RANGE_START, TrustedLayer, TrustedNodeId,
 };
-use fs_kernel_types::coded::ErrorCode;
+use fs_core_code::ErrorCode;
 
 fn code(result: Result<(), SceneRefusal>) -> SceneCode {
     result.unwrap_err().code()
@@ -79,7 +79,7 @@ fn the_codes_are_worded_under_the_scene_prefix() {
     assert!(
         SceneCode::ALL
             .iter()
-            .all(|c| { fs_kernel_types::coded::message_key(*c).starts_with("core-engine-error-") })
+            .all(|c| { fs_core_code::message_key(*c).starts_with("core-engine-error-") })
     );
 }
 
@@ -93,7 +93,7 @@ fn a_trusted_layer_on_another_audience_is_refused_with_its_named_code() {
         SceneCode::TrustedLayerNeedsCompositorAudience
     );
     assert_eq!(
-        fs_kernel_types::coded::message_key(refused.code()),
+        fs_core_code::message_key(refused.code()),
         "core-engine-error-trusted-layer-needs-compositor-audience"
     );
 }
@@ -144,11 +144,11 @@ fn a_checked_scene_for_another_audience_never_carries_a_trusted_layer() {
 #[test]
 fn engine_failed_has_its_key_and_one_closed_word() {
     use fs_core_engine_contract::{EngineFailure, engine_failed};
-    use fs_kernel_types::coded::Param;
+    use fs_core_code::Param;
     let refused = engine_failed(EngineFailure::OutOfMemory);
     assert_eq!(refused.code(), SceneCode::EngineFailed);
     assert_eq!(
-        fs_kernel_types::coded::message_key(refused.code()),
+        fs_core_code::message_key(refused.code()),
         "core-engine-error-engine-failed"
     );
     let params: Vec<_> = refused.params().collect();

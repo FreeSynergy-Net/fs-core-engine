@@ -1,4 +1,4 @@
-//! Graph row of the engine contract crate: it depends on `fs-kernel-types` only (no contract, sources or kit crate, no component crate, no
+//! Graph row of the engine contract crate: it depends on `fs-core-code` only (no contract, sources or kit crate, no component crate, no
 //! Blinc, no wire, no async runtime). Read from the manifest, so a new dependency line shows up at once.
 //!
 //! Pattern: Example-based manifest scan; mutant: add `fs-rpc` to `[dependencies]` -> red.
@@ -8,7 +8,7 @@
 use std::fs;
 
 /// The only dependencies the engine contract crate may have.
-const ALLOWED: [&str; 1] = ["fs-kernel-types"];
+const ALLOWED: [&str; 1] = ["fs-core-code"];
 
 fn dependency_names(manifest: &str) -> Vec<String> {
     let mut inside = false;
@@ -32,14 +32,14 @@ fn forbidden(manifest: &str) -> Vec<String> {
 }
 
 #[test]
-fn the_contract_crate_depends_on_fs_kernel_types_only() {
+fn the_contract_crate_depends_on_fs_core_code_only() {
     let manifest = fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/Cargo.toml")).unwrap();
     assert_eq!(forbidden(&manifest), Vec::<String>::new());
 }
 
 #[test]
 fn the_scan_sees_a_forbidden_name() {
-    let manifest = "[dependencies]\nfs-kernel-types = \"1\"\nfs-core-engine-host = { path = \"c\" }\nfs-components-core = \"1\"\nblinc-core = \"2\"\nfs-rpc = \"1\"\n[dev-dependencies]\ntokio = \"1\"\n";
+    let manifest = "[dependencies]\nfs-core-code = \"1\"\nfs-core-engine-host = { path = \"c\" }\nfs-components-core = \"1\"\nblinc-core = \"2\"\nfs-rpc = \"1\"\n[dev-dependencies]\ntokio = \"1\"\n";
     assert_eq!(
         forbidden(manifest),
         [

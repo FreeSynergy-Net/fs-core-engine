@@ -1,11 +1,11 @@
 //! The refusals of the scene contract: stable codes with typed parameters, never a sentence (ADR 0057). The program words them under
 //! the key `core-engine-error-<code>`.
 //!
-//! Pattern: Value object + catalog (`ErrorCode` of fs-kernel-types).
+//! Pattern: Value object + catalog (`ErrorCode` of fs-core-code).
 //!
 //! Written with AI help (Claude Sonnet 5.5).
 
-use fs_kernel_types::coded::{Coded, ErrorCode};
+use fs_core_code::{Coded, ErrorCode};
 
 /// The stable codes of the scene contract. Variants are never renamed or reused.
 #[non_exhaustive]

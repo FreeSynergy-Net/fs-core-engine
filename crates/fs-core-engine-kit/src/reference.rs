@@ -10,7 +10,7 @@ use std::sync::Mutex;
 
 use fs_core_engine_contract::{
     BlockName, CheckedScene, ConnectionAudience, DrawTarget, EngineCapabilities, EngineDraw, Frame,
-    FrameFormat, MaxSize, SceneCode, SceneEvent, SceneRefusal, TrustedEvent, refuse,
+    FrameFormat, MaxSize, Node, SceneCode, SceneEvent, SceneRefusal, TrustedEvent, refuse,
 };
 
 /// An engine that draws the blocks it was given, deterministically, and keeps an event queue per target.
@@ -37,6 +37,18 @@ impl ReferenceEngine {
     }
 }
 
+impl ReferenceEngine {
+    /// The first block of the tree (the node, then its children in order) this engine does not draw.
+    fn first_unsupported<'a>(&self, node: &'a Node) -> Option<&'a BlockName> {
+        if !self.blocks.contains(&node.block) {
+            return Some(&node.block);
+        }
+        node.children
+            .iter()
+            .find_map(|child| self.first_unsupported(child))
+    }
+}
+
 impl EngineDraw for ReferenceEngine {
     fn capabilities(&self) -> EngineCapabilities {
         EngineCapabilities {
@@ -51,8 +63,10 @@ impl EngineDraw for ReferenceEngine {
 
     fn draw(&self, target: DrawTarget, scene: CheckedScene<'_>) -> Result<Frame, SceneRefusal> {
         let root = &scene.scene().root;
-        if !self.blocks.contains(&root.block) {
-            return Err(refuse(SceneCode::BlockUnsupported).with_text("block", root.block.as_str()));
+        if let Some(unsupported) = self.first_unsupported(root) {
+            return Err(
+                refuse(SceneCode::BlockUnsupported).with_text("block", unsupported.as_str())
+            );
         }
         self.queues
             .lock()

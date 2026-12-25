@@ -98,6 +98,9 @@ fn draw(
 /// Runs the rows E1, E3, E4, E5 and E7 against the engine. The engine is asked to draw every block it names, at sizes below its maximum.
 ///
 /// A scene of a block with no slots must draw (a drawer shows what it has): that is part of E1.
+///
+/// # Panics
+/// Never for a conformant call (the kit builds its own names and sizes).
 pub fn run_engine(engine: &dyn EngineDraw) -> Report {
     let mut report = Report::default();
     let caps = engine.capabilities();
@@ -120,6 +123,26 @@ pub fn run_engine(engine: &dyn EngineDraw) -> Report {
             other => {
                 e1 = Outcome::Failed(format!(
                     "an unnamed block was not refused as block-unsupported: {:?}",
+                    other.map(|f| f.width)
+                ));
+            }
+        }
+    }
+    // E1, depth: a block of the tree that is not the root is checked too (an engine that looks at the root only does not pass).
+    if e1 == Outcome::Passed
+        && let Some(first) = blocks.first()
+    {
+        let mut scene = scene_of(first, 64, 32);
+        scene.root = scene.root.with_child(Node::new(
+            NodeId::new(2),
+            BlockName::parse("probe-unnamed-block").expect("a block name"),
+            geometry(8, 8),
+        ));
+        match draw(engine, 1, &scene) {
+            Err(refused) if refused.code() == SceneCode::BlockUnsupported => {}
+            other => {
+                e1 = Outcome::Failed(format!(
+                    "an unnamed block as a child was not refused as block-unsupported: {:?}",
                     other.map(|f| f.width)
                 ));
             }

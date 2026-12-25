@@ -1,5 +1,5 @@
-//! The deny row: no crate of the old families (`fs-kernel-*`, `fs-lib-*`) is in the dependency tree of this repository (rule 1.1 of the
-//! core page). Read from `Cargo.lock`, so a transitive dependency shows up too.
+//! The deny row: no crate of the old families (`fs-kernel-*`, `fs-lib-*`) is in the dependency tree of this repository (a repo of the new core
+//! holds no crate of the frozen old families). Read from `Cargo.lock`, so a transitive dependency shows up too.
 //!
 //! Pattern: Example-based lock scan; mutant: a lock with `fs-kernel-types` in it is red.
 //!

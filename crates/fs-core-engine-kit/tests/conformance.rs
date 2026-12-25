@@ -35,7 +35,8 @@ impl EngineDraw for Counting {
         }
     }
     fn draw(&self, _target: DrawTarget, scene: CheckedScene<'_>) -> Result<Frame, SceneRefusal> {
-        if scene.scene().root.block.as_str() != "probe-block" {
+        let root = &scene.scene().root;
+        if root.block.as_str() != "probe-block" || !root.children.is_empty() {
             return Err(fs_core_engine_contract::refuse(
                 fs_core_engine_contract::SceneCode::BlockUnsupported,
             ));
@@ -75,4 +76,50 @@ fn an_engine_that_does_not_draw_the_same_bytes_twice_fails_e4_and_e5_by_name() {
     assert!(report.failed("E5"));
     assert!(!report.failed("E1"));
     let _ = scene_of("probe-block", 8, 8);
+}
+
+/// An engine that looks at the root block only (the flaw of row E1, depth).
+struct RootOnly(fs_core_engine_kit::ReferenceEngine);
+
+impl EngineDraw for RootOnly {
+    fn capabilities(&self) -> EngineCapabilities {
+        self.0.capabilities()
+    }
+    fn draw(&self, target: DrawTarget, scene: CheckedScene<'_>) -> Result<Frame, SceneRefusal> {
+        let g = scene.scene().root.geometry;
+        if self
+            .0
+            .capabilities()
+            .blocks
+            .contains(&scene.scene().root.block)
+        {
+            Ok(Frame {
+                format: FrameFormat::Png,
+                width: g.width(),
+                height: g.height(),
+                bytes: scene.scene().root.block.as_str().as_bytes().to_vec(),
+            })
+        } else {
+            self.0.draw(target, scene)
+        }
+    }
+    fn deliver_client(&self, t: DrawTarget) -> Vec<SceneEvent> {
+        self.0.deliver_client(t)
+    }
+    fn deliver_trusted(
+        &self,
+        t: DrawTarget,
+        a: ConnectionAudience,
+    ) -> Result<Vec<TrustedEvent>, SceneRefusal> {
+        self.0.deliver_trusted(t, a)
+    }
+    fn forget(&self, t: DrawTarget) {
+        self.0.forget(t);
+    }
+}
+
+#[test]
+fn an_engine_that_checks_the_root_block_only_fails_e1() {
+    let report = run_engine(&RootOnly(ReferenceEngine::drawing(&["probe-block"])));
+    assert!(report.failed("E1"), "{report:?}");
 }

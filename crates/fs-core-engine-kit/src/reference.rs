@@ -10,7 +10,8 @@ use std::sync::Mutex;
 
 use fs_core_engine_contract::{
     BlockName, CheckedScene, ConnectionAudience, DrawTarget, EngineCapabilities, EngineDraw, Frame,
-    FrameFormat, MaxSize, Node, SceneCode, SceneEvent, SceneRefusal, TrustedEvent, refuse,
+    FrameFormat, MaxSize, Node, SceneCode, SceneEvent, SceneRefusal, SlotValue, TrustedEvent,
+    refuse,
 };
 
 /// An engine that draws the blocks it was given, deterministically, and keeps an event queue per target.
@@ -43,8 +44,13 @@ impl ReferenceEngine {
         if !self.blocks.contains(&node.block) {
             return Some(&node.block);
         }
+        let in_lists = node.slots.iter().filter_map(|slot| match &slot.value {
+            SlotValue::List(items) => Some(items),
+            _ => None,
+        });
         node.children
             .iter()
+            .chain(in_lists.flatten())
             .find_map(|child| self.first_unsupported(child))
     }
 }

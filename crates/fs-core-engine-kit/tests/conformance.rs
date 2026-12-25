@@ -123,3 +123,27 @@ fn an_engine_that_checks_the_root_block_only_fails_e1() {
     let report = run_engine(&RootOnly(ReferenceEngine::drawing(&["probe-block"])));
     assert!(report.failed("E1"), "{report:?}");
 }
+
+#[test]
+fn the_reference_engine_refuses_an_unnamed_block_inside_a_list_slot() {
+    use fs_core_engine_contract::{
+        ConnectionAudience, DrawTarget, Geometry, Node, NodeId, SceneCode, SlotName, SlotValue,
+    };
+    let engine = ReferenceEngine::drawing(&["probe-block"]);
+    let geometry = Geometry::new(0, 0, 8, 8).expect("geometry");
+    let item = Node::new(
+        NodeId::new(3),
+        BlockName::parse("probe-unnamed-block").expect("name"),
+        geometry,
+    );
+    let mut scene = scene_of("probe-block", 64, 32);
+    scene.root = scene.root.with_slot(
+        SlotName::parse("items").expect("slot name"),
+        SlotValue::List(vec![item]),
+    );
+    let checked = scene
+        .check_for(ConnectionAudience::Compositor)
+        .expect("a valid scene");
+    let refused = engine.draw(DrawTarget(1), checked).expect_err("refused");
+    assert_eq!(refused.code(), SceneCode::BlockUnsupported);
+}

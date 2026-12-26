@@ -137,7 +137,7 @@ fn code_lines(text: &str) -> Vec<&str> {
 /// written once, inside `connect`.
 fn audience_problems(text: &str) -> Vec<String> {
     // a Windows checkout may hold CRLF line ends: the scan reads the text with LF only
-    let text = text.replace("\r\n", "\n");
+    let text = text.replace('\r', "");
     let text = text.as_str();
     let mut problems = Vec::new();
     let start = text.find("pub struct FakeStamp {").expect("the stamp");
@@ -204,6 +204,6 @@ fn the_audience_scan_reads_a_source_with_crlf_line_ends() {
         "/src/fake_engine_host.rs"
     ))
     .unwrap();
-    let crlf = text.replace('\n', "\r\n");
+    let crlf = text.replace('\r', "").replace('\n', "\r\n");
     assert_eq!(audience_problems(&crlf), Vec::<String>::new());
 }

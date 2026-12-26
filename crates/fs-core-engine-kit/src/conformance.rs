@@ -230,6 +230,8 @@ fn e8(engine: &dyn EngineDraw, block: &str) -> Outcome {
         _ => return Outcome::Failed("one scene on two targets gave different frames".into()),
     }
     engine.forget(DrawTarget(11));
+    // a smoke check only: nothing was queued on target 11, so this cannot fail through the port (the queued case is a test of the
+    // reference engine, which can inject an event)
     if !engine.deliver_client(DrawTarget(11)).is_empty() {
         return Outcome::Failed("a forgotten target delivered events".into());
     }

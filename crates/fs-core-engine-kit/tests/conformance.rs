@@ -213,7 +213,13 @@ fn closing_a_window_drops_its_queued_events_and_leaves_the_other_window_its_own(
     engine.queue_event(DrawTarget(11), scroll(1));
     engine.queue_event(DrawTarget(12), scroll(2));
     engine.forget(DrawTarget(11));
-    assert!(engine.deliver_client(DrawTarget(11)).is_empty());
+    assert_eq!(
+        engine.deliver_client(DrawTarget(11)),
+        Vec::<SceneEvent>::new()
+    );
     assert_eq!(engine.deliver_client(DrawTarget(12)), vec![scroll(2)]);
-    assert!(engine.deliver_client(DrawTarget(12)).is_empty());
+    assert_eq!(
+        engine.deliver_client(DrawTarget(12)),
+        Vec::<SceneEvent>::new()
+    );
 }

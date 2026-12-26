@@ -39,6 +39,17 @@ impl ReferenceEngine {
 }
 
 impl ReferenceEngine {
+    /// Puts an event on the queue of a target, as a gesture of the window would (the engine of a test has no pointer). The event is
+    /// delivered by `deliver_client` and dropped by `forget`.
+    pub fn queue_event(&self, target: DrawTarget, event: SceneEvent) {
+        self.queues
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .entry(target)
+            .or_default()
+            .push(event);
+    }
+
     /// The first block of the tree (the node, then its children in order) this engine does not draw.
     fn first_unsupported<'a>(&self, node: &'a Node) -> Option<&'a BlockName> {
         if !self.blocks.contains(&node.block) {

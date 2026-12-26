@@ -198,3 +198,22 @@ fn the_reference_engine_passes_the_two_window_row() {
     assert!(report.rows.iter().any(|r| r.name == "E8"));
     assert!(report.is_complete(), "{report:?}");
 }
+
+#[test]
+fn closing_a_window_drops_its_queued_events_and_leaves_the_other_window_its_own() {
+    use fs_core_engine_contract::{Gesture, NodeId};
+    let engine = ReferenceEngine::drawing(&["probe-block"]);
+    let scroll = |node| SceneEvent {
+        node: NodeId::new(node),
+        gesture: Gesture::Scroll {
+            horizontal: 0,
+            vertical: 1,
+        },
+    };
+    engine.queue_event(DrawTarget(11), scroll(1));
+    engine.queue_event(DrawTarget(12), scroll(2));
+    engine.forget(DrawTarget(11));
+    assert!(engine.deliver_client(DrawTarget(11)).is_empty());
+    assert_eq!(engine.deliver_client(DrawTarget(12)), vec![scroll(2)]);
+    assert!(engine.deliver_client(DrawTarget(12)).is_empty());
+}

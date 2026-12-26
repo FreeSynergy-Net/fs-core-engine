@@ -213,6 +213,7 @@ pub fn run_engine(engine: &dyn EngineDraw) -> Report {
 
 /// E8: two windows live in one engine at the same time. Two targets with different scenes keep their own frames; the same scene on two
 /// targets gives the same bytes; closing one window (`forget`) changes nothing for the other, and the closed target can draw again.
+/// The port has no way to inject a gesture, so what `forget` does to QUEUED events is a test of the reference engine, not a row here.
 fn e8(engine: &dyn EngineDraw, block: &str) -> Outcome {
     let (scene_a, scene_b) = (scene_of(block, 64, 32), scene_of(block, 96, 48));
     let drawn = |target: u64, scene: &Scene| {

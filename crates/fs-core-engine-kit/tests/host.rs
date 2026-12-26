@@ -136,6 +136,9 @@ fn code_lines(text: &str) -> Vec<&str> {
 /// Problems with the audience source: the stamp must have exactly one field, a `bool`, and `ConnectionAudience::Compositor` may be
 /// written once, inside `connect`.
 fn audience_problems(text: &str) -> Vec<String> {
+    // a Windows checkout may hold CRLF line ends: the scan reads the text with LF only
+    let text = text.replace("\r\n", "\n");
+    let text = text.as_str();
     let mut problems = Vec::new();
     let start = text.find("pub struct FakeStamp {").expect("the stamp");
     let fields: Vec<&str> = text[start..]
@@ -192,4 +195,15 @@ fn the_audience_scan_sees_a_second_source() {
         "fn leak() -> ConnectionAudience { ConnectionAudience::Compositor }\n    fn owns(",
     );
     assert_eq!(audience_problems(&second_build).len(), 1);
+}
+
+#[test]
+fn the_audience_scan_reads_a_source_with_crlf_line_ends() {
+    let text = fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/src/fake_engine_host.rs"
+    ))
+    .unwrap();
+    let crlf = text.replace('\n', "\r\n");
+    assert_eq!(audience_problems(&crlf), Vec::<String>::new());
 }

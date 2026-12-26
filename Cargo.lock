@@ -5,6 +5,8 @@ version = 4
 [[package]]
 name = "fs-core-code"
 version = "0.1.0"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "8d6bf6409956a4890873ca18ae7dc9c20cf1de5d0b825ef370befcc4393335f7"
 
 [[package]]
 name = "fs-core-engine-contract"

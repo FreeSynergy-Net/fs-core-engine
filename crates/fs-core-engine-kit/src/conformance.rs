@@ -95,7 +95,7 @@ fn draw(
     engine.draw(DrawTarget(target), checked)
 }
 
-/// Runs the rows E1, E3, E4, E5 and E7 against the engine. The engine is asked to draw every block it names, at sizes below its maximum.
+/// Runs the rows E1, E3, E4, E5, E7 and E8 against the engine. The engine is asked to draw every block it names, at sizes below its maximum.
 ///
 /// A scene of a block with no slots must draw (a drawer shows what it has): that is part of E1.
 ///
@@ -151,7 +151,7 @@ pub fn run_engine(engine: &dyn EngineDraw) -> Report {
     report.put("E1", e1);
 
     let Some(first) = blocks.first() else {
-        for name in ["E3", "E4", "E5"] {
+        for name in ["E3", "E4", "E5", "E8"] {
             report.put(name, Outcome::NotRun("the engine names no block".into()));
         }
         report.put("E7", e7(engine));
@@ -207,7 +207,39 @@ pub fn run_engine(engine: &dyn EngineDraw) -> Report {
     );
 
     report.put("E7", e7(engine));
+    report.put("E8", e8(engine, first));
     report
+}
+
+/// E8: two windows live in one engine at the same time. Two targets with different scenes keep their own frames; the same scene on two
+/// targets gives the same bytes; closing one window (`forget`) changes nothing for the other, and the closed target can draw again.
+fn e8(engine: &dyn EngineDraw, block: &str) -> Outcome {
+    let (scene_a, scene_b) = (scene_of(block, 64, 32), scene_of(block, 96, 48));
+    let drawn = |target: u64, scene: &Scene| {
+        draw(engine, target, scene).map(|f| (f.width, f.height, f.bytes))
+    };
+    let (Ok(a1), Ok(b2)) = (drawn(11, &scene_a), drawn(12, &scene_b)) else {
+        return Outcome::Failed("a draw was refused".into());
+    };
+    if (a1.0, a1.1) != (64, 32) || (b2.0, b2.1) != (96, 48) {
+        return Outcome::Failed("a window did not get the size of its own scene".into());
+    }
+    match drawn(12, &scene_a) {
+        Ok(a2) if a2 == a1 => {}
+        _ => return Outcome::Failed("one scene on two targets gave different frames".into()),
+    }
+    engine.forget(DrawTarget(11));
+    if !engine.deliver_client(DrawTarget(11)).is_empty() {
+        return Outcome::Failed("a forgotten target delivered events".into());
+    }
+    match drawn(12, &scene_b) {
+        Ok(b3) if b3 == b2 => {}
+        _ => return Outcome::Failed("closing one window changed the frame of the other".into()),
+    }
+    match drawn(11, &scene_a) {
+        Ok(a3) if a3 == a1 => Outcome::Passed,
+        _ => Outcome::Failed("a closed target could not draw again as before".into()),
+    }
 }
 
 /// E7: events are per target; an unknown target answers empty; forgetting is a no-op for an unknown target; trusted events are answered

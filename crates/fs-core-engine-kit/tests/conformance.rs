@@ -147,3 +147,54 @@ fn the_reference_engine_refuses_an_unnamed_block_inside_a_list_slot() {
     let refused = engine.draw(DrawTarget(1), checked).expect_err("refused");
     assert_eq!(refused.code(), SceneCode::BlockUnsupported);
 }
+
+/// An engine whose frames depend on how many windows were closed so far (a state shared by all windows: the flaw of row E8).
+struct SharedAcrossWindows {
+    inner: ReferenceEngine,
+    closed: std::sync::atomic::AtomicU8,
+}
+
+impl EngineDraw for SharedAcrossWindows {
+    fn capabilities(&self) -> EngineCapabilities {
+        self.inner.capabilities()
+    }
+    fn draw(&self, target: DrawTarget, scene: CheckedScene<'_>) -> Result<Frame, SceneRefusal> {
+        let mut frame = self.inner.draw(target, scene)?;
+        frame
+            .bytes
+            .push(self.closed.load(std::sync::atomic::Ordering::SeqCst));
+        Ok(frame)
+    }
+    fn deliver_client(&self, t: DrawTarget) -> Vec<SceneEvent> {
+        self.inner.deliver_client(t)
+    }
+    fn deliver_trusted(
+        &self,
+        t: DrawTarget,
+        a: ConnectionAudience,
+    ) -> Result<Vec<TrustedEvent>, SceneRefusal> {
+        self.inner.deliver_trusted(t, a)
+    }
+    fn forget(&self, t: DrawTarget) {
+        self.closed
+            .fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        self.inner.forget(t);
+    }
+}
+
+#[test]
+fn an_engine_that_shares_state_across_windows_fails_e8_by_name() {
+    let report = run_engine(&SharedAcrossWindows {
+        inner: ReferenceEngine::drawing(&["probe-block"]),
+        closed: std::sync::atomic::AtomicU8::new(0),
+    });
+    assert!(report.failed("E8"), "{report:?}");
+    assert!(!report.failed("E4") && !report.failed("E5"));
+}
+
+#[test]
+fn the_reference_engine_passes_the_two_window_row() {
+    let report = run_engine(&ReferenceEngine::drawing(&["probe-block"]));
+    assert!(report.rows.iter().any(|r| r.name == "E8"));
+    assert!(report.is_complete(), "{report:?}");
+}

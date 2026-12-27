@@ -50,7 +50,7 @@ fn contains(geometry: Geometry, point: Point) -> bool {
 }
 
 fn is_text(gesture: &Gesture) -> bool {
-    matches!(gesture, Gesture::Key(_) | Gesture::TextInput(_))
+    matches!(gesture, Gesture::Key { .. } | Gesture::TextInput(_))
 }
 
 /// Routes one input (rules in the module docs).

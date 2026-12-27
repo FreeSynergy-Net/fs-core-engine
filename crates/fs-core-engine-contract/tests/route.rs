@@ -39,7 +39,13 @@ fn text_into_an_open_vault_prompt_goes_to_the_prompt_never_to_a_client() {
     let mut scene = client_scene();
     scene.trusted = trusted_with_prompt(PromptKind::Vault);
     let text = Gesture::TextInput(DisplayText::new("secret").unwrap());
-    for gesture in [text.clone(), Gesture::Key(KeyName::parse("enter").unwrap())] {
+    for gesture in [
+        text.clone(),
+        Gesture::Key {
+            key: KeyName::parse("enter").unwrap(),
+            repeat: false,
+        },
+    ] {
         let routed = route_input(
             &scene,
             RawInput {
@@ -119,7 +125,10 @@ fn a_key_without_a_prompt_goes_to_the_focused_node_or_is_dropped() {
     )
     .with_state(NodeState::default().with(StateFlag::Focused));
     let scene = scene(node(1, "window").with_child(focused));
-    let key = Gesture::Key(KeyName::parse("a").unwrap());
+    let key = Gesture::Key {
+        key: KeyName::parse("a").unwrap(),
+        repeat: false,
+    };
     let routed = route_input(
         &scene,
         RawInput {
@@ -145,4 +154,35 @@ fn a_key_without_a_prompt_goes_to_the_focused_node_or_is_dropped() {
         ),
         Routed::Dropped
     );
+}
+
+#[test]
+fn the_repeat_marker_of_a_key_reaches_the_node_unchanged() {
+    let focused = Node::new(
+        NodeId::new(3),
+        fs_core_engine_contract::BlockName::parse("field").unwrap(),
+        Geometry::new(0, 0, 10, 10).unwrap(),
+    )
+    .with_state(NodeState::default().with(StateFlag::Focused));
+    let scene = scene(node(1, "window").with_child(focused));
+    for repeat in [false, true] {
+        let key = Gesture::Key {
+            key: KeyName::parse("ctrl-w").unwrap(),
+            repeat,
+        };
+        let routed = route_input(
+            &scene,
+            RawInput {
+                position: None,
+                gesture: key.clone(),
+            },
+        );
+        assert_eq!(
+            routed,
+            Routed::Client(SceneEvent {
+                node: NodeId::new(3),
+                gesture: key
+            })
+        );
+    }
 }

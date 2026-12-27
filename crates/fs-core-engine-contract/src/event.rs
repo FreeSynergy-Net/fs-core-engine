@@ -33,8 +33,14 @@ pub enum Gesture {
         /// Vertical steps.
         vertical: i32,
     },
-    /// A key went down.
-    Key(KeyName),
+    /// A key went down. `repeat` is true for the automatic repeats of a held key (never for the first press): a destroying shortcut
+    /// must act on the first press only, so a host that handles keys ignores the repeats.
+    Key {
+        /// The key.
+        key: KeyName,
+        /// True while the key is held and the system repeats it.
+        repeat: bool,
+    },
     /// Text was typed.
     TextInput(DisplayText),
     /// The node got the focus.

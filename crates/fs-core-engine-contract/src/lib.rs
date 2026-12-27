@@ -32,7 +32,8 @@ pub use draw::{
 pub use event::{Gesture, Point, SceneEvent, TrustedEvent};
 pub use geometry::{EXTENT_CODE_CEILING, Geometry, POSITION_CODE_CEILING};
 pub use names::{
-    BlockName, DisplayText, IconName, KeyName, LookName, NAME_MAX, PictureName, SlotName, TEXT_MAX,
+    BlockName, DisplayText, IconName, KeyName, LookName, MENU_BAR, MENU_ENTRY, NAME_MAX,
+    PictureName, STATUS_LINE, SlotName, TEXT_MAX,
 };
 pub use node::{
     Node, NodeId, NodeState, Slot, SlotValue, StateFlag, TRUSTED_RANGE_START, TrustedNodeId,

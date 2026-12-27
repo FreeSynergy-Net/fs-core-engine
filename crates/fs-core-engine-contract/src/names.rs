@@ -108,3 +108,13 @@ impl DisplayText {
         &self.0
     }
 }
+
+/// The block name of the status line of a program window (slot `text` the line, slot `problem` a flag). One spelling for the compositor
+/// that composes the block and the engine that draws it; the contract keeps no closed list of block names and checks none of these.
+pub const STATUS_LINE: &str = "status-line";
+
+/// The block name of the menu bar of a program window (its children are the menu entries).
+pub const MENU_BAR: &str = "menu-bar";
+
+/// The block name of one menu entry (slots `label`, `icon`, `shortcut`, `reason`, `mark`; the flags `Disabled` and `Selected` are state flags).
+pub const MENU_ENTRY: &str = "menu-entry";

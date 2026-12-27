@@ -79,7 +79,9 @@ kebab_name!(
     "picture"
 );
 kebab_name!(
-    /// The name of a key in a key gesture (such as `enter`).
+    /// The name of a key in a key gesture. Spelling: the modifiers in the order `ctrl`, `alt`, `shift`, `meta`, then the key, all lower case,
+    /// joined by `-` (`enter`, `ctrl-s`, `ctrl-shift-s`, `alt-f4`, `arrow-left`, `f5`, `space`). Typed text is NOT a key: it travels as
+    /// `TextInput`, so a plain `s` in a text field is text and `ctrl-s` is a key.
     KeyName,
     "key"
 );

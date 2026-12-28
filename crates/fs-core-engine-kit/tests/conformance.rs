@@ -2,7 +2,7 @@
 
 use fs_core_engine_contract::{
     BlockName, CheckedScene, ConnectionAudience, DrawTarget, EngineCapabilities, EngineDraw, Frame,
-    FrameFormat, MaxSize, SceneEvent, SceneRefusal, TrustedEvent,
+    FrameFormat, LookName, MaxSize, SceneEvent, SceneRefusal, TrustedEvent,
 };
 use fs_core_engine_kit::{FakeEngineDraw, ReferenceEngine, run_engine, scene_of};
 
@@ -32,6 +32,7 @@ impl EngineDraw for Counting {
                 height: 512,
             },
             formats: vec![FrameFormat::Png],
+            looks: vec![LookName::parse("default").expect("name")],
         }
     }
     fn draw(&self, _target: DrawTarget, scene: CheckedScene<'_>) -> Result<Frame, SceneRefusal> {
@@ -222,4 +223,10 @@ fn closing_a_window_drops_its_queued_events_and_leaves_the_other_window_its_own(
         engine.deliver_client(DrawTarget(12)),
         Vec::<SceneEvent>::new()
     );
+}
+
+#[test]
+fn an_engine_that_draws_any_look_fails_e9_by_name() {
+    let report = run_engine(&Counting(std::sync::atomic::AtomicU8::new(0)));
+    assert!(report.failed("E9"));
 }

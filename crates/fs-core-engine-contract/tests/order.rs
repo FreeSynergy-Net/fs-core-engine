@@ -29,6 +29,7 @@ impl EngineDraw for Recording {
                 height: 100,
             },
             formats: vec![FrameFormat::Png],
+            looks: Vec::new(),
         }
     }
     fn draw(&self, _target: DrawTarget, scene: CheckedScene<'_>) -> Result<Frame, SceneRefusal> {

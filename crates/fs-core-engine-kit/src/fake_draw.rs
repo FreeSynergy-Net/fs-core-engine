@@ -115,6 +115,7 @@ impl EngineDraw for FakeEngineDraw {
                 height: 4096,
             },
             formats: vec![FrameFormat::JpegXl, FrameFormat::Png],
+            looks: Vec::new(),
         }
     }
 

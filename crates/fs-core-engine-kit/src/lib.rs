@@ -11,6 +11,7 @@
 pub mod conformance;
 pub mod fake_draw;
 pub mod fake_engine_host;
+mod look_row;
 pub mod reference;
 
 pub use conformance::{Outcome, Report, Row, run_engine, scene_of};

@@ -25,6 +25,7 @@ mod refusal;
 mod route;
 mod scene;
 mod trusted;
+mod window;
 
 pub use draw::{
     DrawStep, DrawTarget, EngineCapabilities, EngineDraw, Frame, FrameFormat, MaxSize, draw_order,
@@ -45,3 +46,4 @@ pub use scene::{
     WIDTH_CODE_CEILING,
 };
 pub use trusted::{AiMark, ConnectionAudience, FrameFace, PromptFace, PromptKind, TrustedLayer};
+pub use window::{Presenting, WindowHost, WindowSpec};

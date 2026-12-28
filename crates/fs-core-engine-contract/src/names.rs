@@ -79,9 +79,9 @@ kebab_name!(
     "picture"
 );
 kebab_name!(
-    /// The name of a key in a key gesture. Spelling: the modifiers in the order `ctrl`, `alt`, `shift`, `meta`, then the key, all lower case,
-    /// joined by `-` (`enter`, `ctrl-s`, `ctrl-shift-s`, `alt-f4`, `arrow-left`, `f5`, `space`). Typed text is NOT a key: it travels as
-    /// `TextInput`, so a plain `s` in a text field is text and `ctrl-s` is a key.
+    /// The name of a key in a key gesture (`enter`, `ctrl-s`, `arrow-left`). The contract only guarantees a kebab name; the ONE owner of the
+    /// key spelling (the order of the modifiers, the key word) is `is_spelled` with `MODIFIER_ORDER` of `fs-core-door-keys`, which this
+    /// contract does not restate. Typed text is NOT a key: it travels as `TextInput`, so a plain `s` in a text field is text and `ctrl-s` is a key.
     KeyName,
     "key"
 );

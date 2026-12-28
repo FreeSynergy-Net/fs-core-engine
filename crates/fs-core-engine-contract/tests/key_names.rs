@@ -1,5 +1,5 @@
 //! The spelling of key names in key gestures: modifiers in the order ctrl, alt, shift, meta, then the key, joined by `-`. The contract
-//! accepts every kebab name; these rows pin the documented spelling as valid and the wrong spellings (upper case, `+`, `_`) as refused.
+//! accepts every kebab name; the spelling rule itself (modifier order) is owned by `is_spelled` of `fs-core-door-keys`. These rows pin spellings the contract guarantees: kebab names are valid; upper case, `+`, `_` and empty names are refused.
 //!
 //! Pattern: Conformance row.
 //!

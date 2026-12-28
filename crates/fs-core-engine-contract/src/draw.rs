@@ -10,9 +10,9 @@
 
 use crate::event::{SceneEvent, TrustedEvent};
 use crate::geometry::Geometry;
-use crate::names::BlockName;
+use crate::names::{BlockName, LookName};
 use crate::node::NodeId;
-use crate::refusal::SceneRefusal;
+use crate::refusal::{SceneCode, SceneRefusal, refuse};
 use crate::scene::{CheckedScene, Scene};
 use crate::trusted::ConnectionAudience;
 
@@ -44,6 +44,28 @@ pub struct EngineCapabilities {
     pub max_size: MaxSize,
     /// The frame formats it can answer.
     pub formats: Vec<FrameFormat>,
+    /// The look names the engine has (the themes it can draw a scene in); a scene of another look is refused as `look-unsupported`.
+    pub looks: Vec<LookName>,
+}
+
+impl EngineCapabilities {
+    /// Does the engine have the look `look`?
+    #[must_use]
+    pub fn has_look(&self, look: &LookName) -> bool {
+        self.looks.contains(look)
+    }
+
+    /// The check an engine runs before it draws: the look of the scene is one of its looks.
+    ///
+    /// # Errors
+    /// `look-unsupported` (with `look`) when the engine does not have the look of the scene.
+    pub fn check_look(&self, scene: &Scene) -> Result<(), SceneRefusal> {
+        if self.has_look(&scene.look) {
+            Ok(())
+        } else {
+            Err(refuse(SceneCode::LookUnsupported).with_text("look", scene.look.as_str()))
+        }
+    }
 }
 
 /// The surface a scene is drawn for: opaque, handed out by the compositor; it is no window reference and names no record.

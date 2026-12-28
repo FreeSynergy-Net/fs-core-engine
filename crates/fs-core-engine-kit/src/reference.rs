@@ -10,8 +10,8 @@ use std::sync::Mutex;
 
 use fs_core_engine_contract::{
     BlockName, CheckedScene, ConnectionAudience, DrawTarget, EngineCapabilities, EngineDraw, Frame,
-    FrameFormat, MaxSize, Node, SceneCode, SceneEvent, SceneRefusal, SlotValue, TrustedEvent,
-    refuse,
+    FrameFormat, LookName, MaxSize, Node, SceneCode, SceneEvent, SceneRefusal, SlotValue,
+    TrustedEvent, refuse,
 };
 
 /// An engine that draws the blocks it was given, deterministically, and keeps an event queue per target.
@@ -75,10 +75,12 @@ impl EngineDraw for ReferenceEngine {
                 height: 4096,
             },
             formats: vec![FrameFormat::Png],
+            looks: vec![LookName::parse("default").expect("a look name")],
         }
     }
 
     fn draw(&self, target: DrawTarget, scene: CheckedScene<'_>) -> Result<Frame, SceneRefusal> {
+        self.capabilities().check_look(scene.scene())?;
         let root = &scene.scene().root;
         if let Some(unsupported) = self.first_unsupported(root) {
             return Err(

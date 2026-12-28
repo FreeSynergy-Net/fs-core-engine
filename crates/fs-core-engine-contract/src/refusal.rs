@@ -37,6 +37,8 @@ pub enum SceneCode {
     BoundsBad,
     /// `{block}`: the engine cannot draw this block name.
     BlockUnsupported,
+    /// `{look}`: the engine does not have this look (theme).
+    LookUnsupported,
     /// `{width, height}`: the engine cannot draw at this size.
     SizeUnsupported,
     /// `{failure}`: the engine could not draw this scene for a reason of its own (device lost, out of memory, driver error). The word
@@ -64,6 +66,7 @@ impl ErrorCode for SceneCode {
         Self::NodeIdTwice,
         Self::BoundsBad,
         Self::BlockUnsupported,
+        Self::LookUnsupported,
         Self::SizeUnsupported,
         Self::EngineFailed,
         Self::TargetNotYours,
@@ -84,6 +87,7 @@ impl ErrorCode for SceneCode {
             Self::NodeIdTwice => "node-id-twice",
             Self::BoundsBad => "bounds-bad",
             Self::BlockUnsupported => "block-unsupported",
+            Self::LookUnsupported => "look-unsupported",
             Self::SizeUnsupported => "size-unsupported",
             Self::EngineFailed => "engine-failed",
             Self::TargetNotYours => "target-not-yours",

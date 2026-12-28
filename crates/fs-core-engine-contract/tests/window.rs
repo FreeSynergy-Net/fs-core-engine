@@ -6,7 +6,8 @@ mod common;
 
 use common::scene;
 use fs_core_engine_contract::{
-    DisplayText, EngineCapabilities, FrameFormat, LookName, MaxSize, SceneCode, WindowSpec,
+    DisplayText, EngineCapabilities, FrameFormat, LookName, MaxSize, SceneCode, WINDOW_SIDE_MAX,
+    WINDOW_SIDE_MIN, WindowSpec,
 };
 
 fn capabilities(looks: &[&str]) -> EngineCapabilities {
@@ -42,13 +43,28 @@ fn an_engine_with_no_look_has_none() {
     assert!(!capabilities(&[]).has_look(&LookName::parse("default").expect("a look name")));
 }
 
+fn title() -> DisplayText {
+    DisplayText::new("Tasks").expect("text")
+}
+
 #[test]
 fn a_window_spec_carries_a_displayed_title_and_a_size() {
-    let spec = WindowSpec {
-        title: DisplayText::new("Tasks").expect("text"),
-        width: 640,
-        height: 480,
-        resizable: false,
-    };
-    assert_eq!((spec.width, spec.height), (640, 480));
+    let spec = WindowSpec::new(title(), 640, 480, false).expect("a spec");
+    assert_eq!((spec.width(), spec.height()), (640, 480));
+    assert!(!spec.resizable());
+    assert_eq!(spec.title().as_str(), "Tasks");
+}
+
+#[test]
+fn a_window_side_outside_the_bounds_is_refused() {
+    for (width, height) in [
+        (WINDOW_SIDE_MIN - 1, 480),
+        (640, WINDOW_SIDE_MIN - 1),
+        (WINDOW_SIDE_MAX + 1, 480),
+        (640, 0),
+    ] {
+        let refused = WindowSpec::new(title(), width, height, true).unwrap_err();
+        assert_eq!(refused.code(), SceneCode::GeometryBad);
+    }
+    assert!(WindowSpec::new(title(), WINDOW_SIDE_MIN, WINDOW_SIDE_MAX, true).is_ok());
 }

@@ -46,4 +46,4 @@ pub use scene::{
     WIDTH_CODE_CEILING,
 };
 pub use trusted::{AiMark, ConnectionAudience, FrameFace, PromptFace, PromptKind, TrustedLayer};
-pub use window::{Presenting, WindowHost, WindowSpec};
+pub use window::{Presenting, WINDOW_SIDE_MAX, WINDOW_SIDE_MIN, WindowHost, WindowSpec};

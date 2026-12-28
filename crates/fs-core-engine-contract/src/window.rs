@@ -8,19 +8,72 @@
 
 use crate::draw::DrawTarget;
 use crate::names::DisplayText;
+use crate::refusal::{SceneCode, SceneRefusal, refuse};
 use crate::route::RawInput;
 
-/// What a frontend wants of its window; the engine maps it to its own window settings.
+/// The smallest side of a window, in logical pixels.
+pub const WINDOW_SIDE_MIN: u32 = 64;
+/// The largest side of a window, in logical pixels.
+pub const WINDOW_SIDE_MAX: u32 = 16_384;
+
+/// What a frontend wants of its window; the engine maps it to its own window settings. Made only by [`WindowSpec::new`], so a size is
+/// always inside the bounds.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct WindowSpec {
+    title: DisplayText,
+    width: u32,
+    height: u32,
+    resizable: bool,
+}
+
+impl WindowSpec {
+    /// A window of a title and a size.
+    ///
+    /// # Errors
+    /// `geometry-bad` (with `width`, `height`) when a side is below [`WINDOW_SIDE_MIN`] or above [`WINDOW_SIDE_MAX`].
+    pub fn new(
+        title: DisplayText,
+        width: u32,
+        height: u32,
+        resizable: bool,
+    ) -> Result<Self, SceneRefusal> {
+        let ok = |side: u32| (WINDOW_SIDE_MIN..=WINDOW_SIDE_MAX).contains(&side);
+        if !ok(width) || !ok(height) {
+            return Err(refuse(SceneCode::GeometryBad)
+                .with_number("width", u64::from(width))
+                .with_number("height", u64::from(height)));
+        }
+        Ok(Self {
+            title,
+            width,
+            height,
+            resizable,
+        })
+    }
+
     /// The title of the window.
-    pub title: DisplayText,
+    #[must_use]
+    pub const fn title(&self) -> &DisplayText {
+        &self.title
+    }
+
     /// The width in logical pixels.
-    pub width: u32,
+    #[must_use]
+    pub const fn width(&self) -> u32 {
+        self.width
+    }
+
     /// The height in logical pixels.
-    pub height: u32,
+    #[must_use]
+    pub const fn height(&self) -> u32 {
+        self.height
+    }
+
     /// May the person resize the window?
-    pub resizable: bool,
+    #[must_use]
+    pub const fn resizable(&self) -> bool {
+        self.resizable
+    }
 }
 
 /// What the host wants after a draw.
@@ -33,18 +86,21 @@ pub enum Presenting {
 }
 
 /// The host of a window: the compositor and what it needs, called on the thread of the engine's event loop only.
+///
+/// An engine's `run(spec, host)` returns when the PERSON closes the window (or the host answers [`Presenting::Close`]): that is the
+/// frontend's detach from the program, never the end of the program (the program host keeps running).
 pub trait WindowHost: 'static {
     /// Opens the windows of the host (the first build; draws each window once, so its target is known to the engine).
     ///
     /// # Errors
-    /// The words of the failure; the window then shows nothing.
-    fn open(&mut self) -> Result<(), String>;
+    /// A coded refusal (for a failure of the engine itself `engine-failed`); the window then shows nothing.
+    fn open(&mut self) -> Result<(), SceneRefusal>;
 
     /// Draws every window again and says whether the window stays.
     ///
     /// # Errors
-    /// The words of the failure; the windows keep what they showed.
-    fn redraw(&mut self) -> Result<Presenting, String>;
+    /// A coded refusal; the windows keep what they showed.
+    fn redraw(&mut self) -> Result<Presenting, SceneRefusal>;
 
     /// One input for the window of `target` (positions are inside that window). True when the picture may have changed.
     fn input(&mut self, target: DrawTarget, raw: RawInput) -> bool;

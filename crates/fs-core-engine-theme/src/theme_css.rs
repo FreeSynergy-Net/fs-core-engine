@@ -10,7 +10,7 @@
 //! Written with AI help (Claude Sonnet 5.5).
 
 use cssparser::{ParseError, Parser, Token};
-use fs_core_engine_contract::{SceneCode, SceneRefusal, TokenSet, refuse};
+use fs_core_engine_contract::{SceneCode, SceneRefusal, SceneTokenSet, TokenSet, refuse};
 
 use crate::theme_values::{allowed_kinds, value_in_subset};
 
@@ -23,6 +23,8 @@ pub const MAX_DECLARATIONS: usize = 64;
 
 /// The prefix of a token custom property.
 const TOKEN_PREFIX: &str = "--fs-";
+/// The prefix of a scene token custom property (the look of a 3D scene).
+const SCENE_PREFIX: &str = "--fs-scene-";
 
 /// One rule of the defined subset: a part class and its declarations in the order written.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -61,6 +63,8 @@ pub struct LeftOut {
 pub struct ThemeRead {
     /// The tokens (every token of the contract).
     pub tokens: TokenSet,
+    /// The scene tokens (the look of a 3D scene; none or some, an engine without `3d-scene` never takes them).
+    pub scene: SceneTokenSet,
     /// The part rules of the subset.
     pub rules: Vec<PartRule>,
     /// What was left out; an engine with no CSS shows one partial notice for a non-empty list.
@@ -152,19 +156,22 @@ pub fn read_theme_css(look: &str, css: &str) -> Result<ThemeRead, SceneRefusal> 
             });
         }
     }
-    let pairs: Vec<(&str, &str)> = root
-        .iter()
-        .filter_map(|(name, value)| {
-            name.strip_prefix(TOKEN_PREFIX)
-                .map(|word| (word, value.as_str()))
-        })
-        .collect();
-    let tokens = TokenSet::from_pairs(pairs)?;
+    let (mut ui, mut scene_pairs) = (Vec::new(), Vec::new());
+    for (name, value) in &root {
+        if let Some(word) = name.strip_prefix(SCENE_PREFIX) {
+            scene_pairs.push((word, value.as_str()));
+        } else if let Some(word) = name.strip_prefix(TOKEN_PREFIX) {
+            ui.push((word, value.as_str()));
+        }
+    }
+    let tokens = TokenSet::from_pairs(ui)?;
+    let scene = SceneTokenSet::from_pairs(scene_pairs)?;
     if !tokens.missing().is_empty() {
         return Err(not_css());
     }
     Ok(ThemeRead {
         tokens,
+        scene,
         rules,
         left_out,
     })

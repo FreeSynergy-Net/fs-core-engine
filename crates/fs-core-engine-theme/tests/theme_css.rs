@@ -148,3 +148,21 @@ fn a_value_of_the_wrong_kind_for_its_property_is_listed() {
             .all(|l| l.why == LeftOutWhy::ValueNotInSubset)
     );
 }
+
+#[test]
+fn scene_tokens_are_read_beside_the_ui_tokens_and_an_unknown_one_refuses_the_theme() {
+    let css = root(None).replace(
+        "}\n",
+        "  --fs-scene-background: #000000;\n  --fs-scene-camera-fov: 60deg;\n  --fs-scene-post-effect: bloom;\n}\n",
+    );
+    let read = read_theme_css("night", &css).expect("a theme");
+    assert_eq!(read.scene.iter().count(), 3);
+    assert_eq!(read.tokens.missing().len(), 0);
+    let bad = root(None).replace("}\n", "  --fs-scene-sparkle: 1;\n}\n");
+    assert_eq!(
+        read_theme_css("night", &bad).unwrap_err().code(),
+        SceneCode::TokenUnknown
+    );
+    let plain = read_theme_css("night", &root(None)).expect("a theme");
+    assert_eq!(plain.scene.iter().count(), 0);
+}

@@ -1,4 +1,4 @@
-//! Graph row of the engine contract crate: it depends on `fs-core-code` only (no contract, sources or kit crate, no component crate, no
+//! Graph row of the engine contract crate: it depends on `fs-core-code` and `fs-core-value` only (no contract, sources or kit crate, no component crate, no
 //! Blinc, no wire, no async runtime). Read from the manifest, so a new dependency line shows up at once.
 //!
 //! Pattern: Example-based manifest scan; mutant: add `fs-rpc` to `[dependencies]` -> red.
@@ -8,7 +8,7 @@
 use std::fs;
 
 /// The only dependencies the engine contract crate may have.
-const ALLOWED: [&str; 1] = ["fs-core-code"];
+const ALLOWED: [&str; 2] = ["fs-core-code", "fs-core-value"];
 
 fn dependency_names(manifest: &str) -> Vec<String> {
     let mut inside = false;

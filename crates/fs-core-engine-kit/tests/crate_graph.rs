@@ -7,9 +7,8 @@
 
 use std::fs;
 
-/// The only dependencies the kit may have: the contract, and the one foreign CSS parser the theme reader wraps (no host, no engine crate, no
-/// component crate, no Blinc, no wire, no async runtime).
-const ALLOWED: [&str; 2] = ["fs-core-engine-contract", "cssparser"];
+/// The only dependencies the kit may have.
+const ALLOWED: [&str; 1] = ["fs-core-engine-contract"];
 
 fn dependency_names(manifest: &str) -> Vec<String> {
     let mut inside = false;

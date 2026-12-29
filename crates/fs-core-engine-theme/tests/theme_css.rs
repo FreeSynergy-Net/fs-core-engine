@@ -6,7 +6,7 @@
 use std::fmt::Write;
 
 use fs_core_engine_contract::{SceneCode, Token, TokenKind};
-use fs_core_engine_kit::{LeftOutWhy, MAX_RULES, MAX_THEME_BYTES, read_theme_css};
+use fs_core_engine_theme::{LeftOutWhy, MAX_RULES, MAX_THEME_BYTES, read_theme_css};
 
 fn root(skip: Option<Token>) -> String {
     let mut text = String::from(":root {\n");

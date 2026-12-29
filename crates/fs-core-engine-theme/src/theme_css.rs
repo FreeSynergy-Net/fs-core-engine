@@ -3,7 +3,7 @@
 //! Pattern: Adapter (the foreign `cssparser` behind one function) + Report (a left-out list instead of a guess). A theme is CSS. It has a
 //! `:root` block with every `--fs-` custom property that is a token of the contract (an unknown one refuses the whole theme, a missing one
 //! refuses it as `look-unsupported`), and rules whose selector is ONE class `.fs-<block>-<part>` with properties of a fixed list
-//! ([`ALLOWED_PROPERTIES`], data). Everything else is returned in `left_out` with its reason: a CSS engine takes the CSS as it is, an engine
+//! ([`ALLOWED_PROPERTIES`](crate::ALLOWED_PROPERTIES), data). Everything else is returned in `left_out` with its reason: a CSS engine takes the CSS as it is, an engine
 //! with no CSS (Bevy, a terminal) takes the tokens and the part rules and shows one partial notice for the left-out list. No guessing, no
 //! fallback colour.
 //!
@@ -12,7 +12,6 @@
 use cssparser::{ParseError, Parser, Token};
 use fs_core_engine_contract::{SceneCode, SceneRefusal, TokenSet, refuse};
 
-pub use crate::theme_values::{ALLOWED_PROPERTIES, ValueKind};
 use crate::theme_values::{allowed_kinds, value_in_subset};
 
 /// The most bytes of a theme text (a theme is downloadable input).
@@ -30,7 +29,7 @@ const TOKEN_PREFIX: &str = "--fs-";
 pub struct PartRule {
     /// The class without the dot (`fs-<block>-<part>`).
     pub class: String,
-    /// The `(property, value)` pairs that are in [`ALLOWED_PROPERTIES`].
+    /// The `(property, value)` pairs that are in [`ALLOWED_PROPERTIES`](crate::ALLOWED_PROPERTIES).
     pub declarations: Vec<(String, String)>,
 }
 
@@ -40,7 +39,7 @@ pub struct PartRule {
 pub enum LeftOutWhy {
     /// The selector is not one `.fs-<block>-<part>` class (a descendant, a pseudo-class, an element, a list).
     SelectorNotInSubset,
-    /// The property is not in [`ALLOWED_PROPERTIES`].
+    /// The property is not in [`ALLOWED_PROPERTIES`](crate::ALLOWED_PROPERTIES).
     PropertyNotInSubset,
     /// The value of an allowed property is not `var(--fs-<token>)`, a colour, a length in pixels, a number or one of the keywords.
     ValueNotInSubset,

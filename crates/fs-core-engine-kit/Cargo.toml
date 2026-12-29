@@ -11,5 +11,3 @@ publish = ["freesynergy"]
 
 [dependencies]
 fs-core-engine-contract = { path = "../fs-core-engine-contract", version = "0.1.0", registry = "freesynergy" }
-# The one CSS parser the theme reader wraps (foreign, unchanged): tokens in, no type of it leaves `theme_css`.
-cssparser = "0.38"

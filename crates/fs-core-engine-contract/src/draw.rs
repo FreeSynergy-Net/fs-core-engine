@@ -18,12 +18,16 @@ use crate::trusted::ConnectionAudience;
 
 /// The format of a drawn frame.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum FrameFormat {
     /// JPEG XL (the default).
     #[default]
     JpegXl,
     /// PNG (golden pictures).
     Png,
+    /// A grid of character cells (a terminal engine): the bytes are the UTF-8 text of the rows, one row per line, no colour; the width and
+    /// the height of the frame are counted in cells.
+    Cells,
 }
 
 /// The largest size a frame may have, per side.

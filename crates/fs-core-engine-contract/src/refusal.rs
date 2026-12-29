@@ -39,6 +39,9 @@ pub enum SceneCode {
     BlockUnsupported,
     /// `{look}`: the engine does not have this look (theme).
     LookUnsupported,
+    /// The scene carries a trusted prompt (vault or door) and the engine cannot answer one yet (it has no input): refused before anything is
+    /// drawn, so no confirmation is shown nowhere while the compositor thinks it is shown.
+    PromptUnsupported,
     /// `{token}`: a theme names a token that does not exist.
     TokenUnknown,
     /// `{token}`: the value of a token is not of the kind of the token (a colour is `#rrggbb` or `#rrggbbaa`, a length is `<n>px`).
@@ -71,6 +74,7 @@ impl ErrorCode for SceneCode {
         Self::BoundsBad,
         Self::BlockUnsupported,
         Self::LookUnsupported,
+        Self::PromptUnsupported,
         Self::TokenUnknown,
         Self::TokenValueBad,
         Self::SizeUnsupported,
@@ -94,6 +98,7 @@ impl ErrorCode for SceneCode {
             Self::BoundsBad => "bounds-bad",
             Self::BlockUnsupported => "block-unsupported",
             Self::LookUnsupported => "look-unsupported",
+            Self::PromptUnsupported => "prompt-unsupported",
             Self::TokenUnknown => "token-unknown",
             Self::TokenValueBad => "token-value-bad",
             Self::SizeUnsupported => "size-unsupported",

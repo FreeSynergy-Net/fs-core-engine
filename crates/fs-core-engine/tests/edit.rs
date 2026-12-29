@@ -183,7 +183,7 @@ fn the_typing_of_one_frame_is_joined_counted_and_kept_in_order() {
     let next = queue.take(8, None);
     assert_eq!(next[0].step, 2);
     host.apply(&next[0]).expect("the next step");
-    assert!(queue.take(0, None).is_empty());
+    assert_eq!(queue.take(0, None), Vec::new());
 }
 
 #[test]
@@ -193,7 +193,7 @@ fn a_text_set_by_the_host_drops_the_changes_waiting_and_restarts_the_steps() {
     queue.push(change(0, 0, "x"));
     let set = host.replace("fresh", None).expect("a text");
     queue.reset(set.revision);
-    assert!(queue.take(0, None).is_empty());
+    assert_eq!(queue.take(0, None), Vec::new());
     queue.push(change(5, 5, "y"));
     let taken = queue.take(6, None);
     assert_eq!((taken[0].base, taken[0].step), (set.revision, 0));

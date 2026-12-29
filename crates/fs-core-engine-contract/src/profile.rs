@@ -65,7 +65,8 @@ impl Capability {
     }
 
     /// The next thing to try when an engine cannot show this: glass falls back to a flat translucent colour, everything else to the flat
-    /// look (`None`). The one fallback table of the system.
+    /// look (`None`). The flat look still draws the border of a surface (a shadow falls back to the border line). The one fallback table of
+    /// the system.
     #[must_use]
     pub const fn fallback(self) -> Option<Self> {
         match self {
@@ -108,8 +109,14 @@ impl EngineProfile {
         required: impl IntoIterator<Item = &'a str>,
     ) -> Result<Self, SceneRefusal> {
         let mut shows = Vec::new();
+        let mut named = Vec::new();
         for (word, value) in capabilities {
             let capability = Capability::parse(word)?;
+            if named.contains(&capability) {
+                // a profile says each capability once
+                return Err(refuse(SceneCode::CapabilityValueBad).with_text("capability", word));
+            }
+            named.push(capability);
             match value {
                 "yes" => shows.push(capability),
                 "no" => {}
@@ -169,12 +176,13 @@ impl EngineProfile {
     /// Judges a theme: the look is refused only when a REQUIRED token is missing.
     ///
     /// # Errors
-    /// `look-unsupported` (with `look`) when a token the profile requires is missing.
+    /// `look-unsupported` (with `look` and the first missing `token`) when a token the profile requires is missing.
     pub fn check_theme(&self, look: &str, tokens: &TokenSet) -> Result<(), SceneRefusal> {
-        if self.missing(tokens).is_empty() {
-            Ok(())
-        } else {
-            Err(refuse(SceneCode::LookUnsupported).with_text("look", look))
+        match self.missing(tokens).first() {
+            None => Ok(()),
+            Some(token) => Err(refuse(SceneCode::LookUnsupported)
+                .with_text("look", look)
+                .with_text("token", token.word())),
         }
     }
 }

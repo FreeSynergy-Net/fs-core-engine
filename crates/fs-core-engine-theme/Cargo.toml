@@ -13,3 +13,5 @@ publish = ["freesynergy"]
 fs-core-engine-contract = { path = "../fs-core-engine-contract", version = "0.1.0", registry = "freesynergy" }
 # The one CSS parser the reader wraps (foreign, unchanged): tokens in, no type of it leaves `theme_css`.
 cssparser = "0.38"
+# The data file of an engine profile (TOML, foreign parser unchanged).
+toml = { version = "1", default-features = false, features = ["std", "parse", "serde"] }

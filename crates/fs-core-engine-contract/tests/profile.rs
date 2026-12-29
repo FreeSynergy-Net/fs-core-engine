@@ -77,3 +77,16 @@ fn a_required_word_that_is_no_token_is_refused() {
     let refused = EngineProfile::from_pairs([], ["sparkle"]).unwrap_err();
     assert_eq!(refused.code(), SceneCode::TokenUnknown);
 }
+
+#[test]
+fn a_capability_named_twice_is_refused_and_the_refusal_of_a_theme_names_the_missing_token() {
+    let twice = EngineProfile::from_pairs([("shadow", "yes"), ("shadow", "no")], []).unwrap_err();
+    assert_eq!(twice.code(), SceneCode::CapabilityValueBad);
+    let needs = profile(&[], &["ink", "page"]);
+    let empty = TokenSet::from_pairs([]).expect("an empty set");
+    let refused = needs.check_theme("night", &empty).unwrap_err();
+    assert!(
+        format!("{refused:?}").contains("ink"),
+        "the first missing token is named"
+    );
+}

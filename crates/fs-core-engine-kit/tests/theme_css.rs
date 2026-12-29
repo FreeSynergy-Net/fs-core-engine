@@ -3,8 +3,10 @@
 //!
 //! Pattern: Table of cases - each test reads one small CSS text.
 
+use std::fmt::Write;
+
 use fs_core_engine_contract::{SceneCode, Token, TokenKind};
-use fs_core_engine_kit::{LeftOutWhy, read_theme_css};
+use fs_core_engine_kit::{LeftOutWhy, MAX_RULES, MAX_THEME_BYTES, read_theme_css};
 
 fn root(skip: Option<Token>) -> String {
     let mut text = String::from(":root {\n");
@@ -16,7 +18,7 @@ fn root(skip: Option<Token>) -> String {
             TokenKind::Length => "4px",
             _ => "#102030",
         };
-        text.push_str(&format!("  --fs-{}: {value};\n", token.word()));
+        writeln!(text, "  --fs-{}: {value};", token.word()).expect("a string takes text");
     }
     text.push_str("}\n");
     text
@@ -25,12 +27,12 @@ fn root(skip: Option<Token>) -> String {
 #[test]
 fn a_complete_theme_gives_its_tokens_its_part_rules_and_what_it_leaves_out() {
     let css = format!(
-        "{}/* a part rule */\n.fs-grid-row {{ background: var(--fs-surface); padding: 4px; gap: 2px; }}\n\
+        "{}/* a part rule */\n.fs-grid-row {{ background: var(--fs-surface); padding: 4px; gap: 2px; color: url(x.png); }}\n\
          .fs-item-disabled .fs-item-label {{ color: #888888; }}\n.fs-detail-page-title {{ font-weight: 700 }}\n",
         root(None)
     );
     let read = read_theme_css("night", &css).expect("a theme");
-    assert!(read.tokens.missing().is_empty());
+    assert_eq!(read.tokens.missing().len(), 0);
     let classes: Vec<&str> = read.rules.iter().map(|r| r.class.as_str()).collect();
     assert_eq!(classes, ["fs-grid-row", "fs-detail-page-title"]);
     let row = &read.rules[0];
@@ -89,4 +91,42 @@ fn a_custom_property_that_is_not_a_token_prefix_is_not_read() {
 fn text_with_no_rule_has_no_tokens() {
     let refused = read_theme_css("night", "just words").unwrap_err();
     assert_eq!(refused.code(), SceneCode::LookUnsupported);
+}
+
+#[test]
+fn a_custom_property_in_root_that_is_not_a_token_is_listed() {
+    let css = root(None).replace("}\n", "  --other: 1;\n}\n");
+    let read = read_theme_css("night", &css).expect("a theme");
+    assert_eq!(read.left_out.len(), 1);
+    assert_eq!(read.left_out[0].why, LeftOutWhy::NotAToken);
+}
+
+#[test]
+fn values_of_the_subset_are_kept_and_others_are_listed() {
+    let css = format!(
+        "{}.fs-a-b {{ border: 1px solid var(--fs-line); opacity: 0.5; background: #fff }}\n\
+         .fs-a-c {{ background: var(--fs-sparkle); color: expression(x) }}\n",
+        root(None)
+    );
+    let read = read_theme_css("night", &css).expect("a theme");
+    assert_eq!(read.rules[0].declarations.len(), 3);
+    assert_eq!(read.rules[1].declarations.len(), 0);
+    assert_eq!(read.left_out.len(), 2);
+}
+
+#[test]
+fn a_theme_over_the_ceilings_is_refused_as_bounds_bad() {
+    let huge = format!("{}/*{}*/", root(None), "x".repeat(MAX_THEME_BYTES));
+    assert_eq!(
+        read_theme_css("night", &huge).unwrap_err().code(),
+        SceneCode::BoundsBad
+    );
+    let mut many = root(None);
+    for n in 0..=MAX_RULES {
+        writeln!(many, ".fs-a-b{n} {{ color: #000 }}").expect("a string takes text");
+    }
+    assert_eq!(
+        read_theme_css("night", &many).unwrap_err().code(),
+        SceneCode::BoundsBad
+    );
 }

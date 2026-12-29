@@ -10,7 +10,7 @@
 //! Written with AI help (Claude Sonnet 5.5).
 
 use cssparser::{ParseError, Parser, Token};
-use fs_core_engine_contract::{SceneCode, SceneRefusal, TokenSet, refuse};
+use fs_core_engine_contract::{SceneCode, SceneRefusal, Token as ThemeToken, TokenSet, refuse};
 
 /// The properties a part rule may carry, kept as data. Layout (width, gap, alignment, overflow) is the drawer's, never a theme's.
 pub const ALLOWED_PROPERTIES: [&str; 13] = [
@@ -27,6 +27,26 @@ pub const ALLOWED_PROPERTIES: [&str; 13] = [
     "font-weight",
     "text-decoration",
     "opacity",
+];
+
+/// The most bytes of a theme text (a theme is downloadable input).
+pub const MAX_THEME_BYTES: usize = 256 * 1024;
+/// The most rules of a theme.
+pub const MAX_RULES: usize = 2048;
+/// The most declarations of one rule (and of the `:root` block).
+pub const MAX_DECLARATIONS: usize = 64;
+
+/// The words a part-rule value may use besides tokens, lengths, colours and numbers.
+const KEYWORDS: [&str; 9] = [
+    "none",
+    "solid",
+    "transparent",
+    "bold",
+    "normal",
+    "underline",
+    "line-through",
+    "inherit",
+    "currentcolor",
 ];
 
 /// The prefix of a token custom property.
@@ -49,6 +69,10 @@ pub enum LeftOutWhy {
     SelectorNotInSubset,
     /// The property is not in [`ALLOWED_PROPERTIES`].
     PropertyNotInSubset,
+    /// The value of an allowed property is not `var(--fs-<token>)`, a colour, a length in pixels, a number or one of the keywords.
+    ValueNotInSubset,
+    /// A declaration of the `:root` block that is not a `--fs-` token (a theme may not carry other custom properties there).
+    NotAToken,
 }
 
 /// One thing the reader did not take: the selector (or `selector { property }`) as written.
@@ -77,9 +101,13 @@ type Block = Vec<(String, String)>;
 ///
 /// # Errors
 /// `token-unknown` for a `--fs-` property that is no token, `token-value-bad` for a value not of its kind (the theme is refused whole),
-/// `look-unsupported` (with `look`) when a token is missing or the text is not CSS.
+/// `look-unsupported` (with `look`) when a token is missing or the text is not CSS, `bounds-bad` (with `field`, `value`, `ceiling`) when
+/// the text, the rule count or the declarations of a rule are above the ceilings.
 pub fn read_theme_css(look: &str, css: &str) -> Result<ThemeRead, SceneRefusal> {
     let not_css = || refuse(SceneCode::LookUnsupported).with_text("look", look);
+    if css.len() > MAX_THEME_BYTES {
+        return Err(too_big("theme-bytes", css.len(), MAX_THEME_BYTES));
+    }
     let mut parser = Parser::new(css);
     let mut root: Block = Vec::new();
     let mut rules = Vec::new();
@@ -106,16 +134,41 @@ pub fn read_theme_css(look: &str, css: &str) -> Result<ThemeRead, SceneRefusal> 
         let block = parser
             .parse_nested_block(declarations)
             .map_err(|_| not_css())?;
+        if block.len() > MAX_DECLARATIONS {
+            return Err(too_big("declarations", block.len(), MAX_DECLARATIONS));
+        }
         if selector == ":root" {
-            root.extend(block);
+            for (name, value) in block {
+                if name.starts_with(TOKEN_PREFIX) {
+                    root.push((name, value));
+                } else {
+                    left_out.push(LeftOut {
+                        what: format!(":root {{ {name} }}"),
+                        why: LeftOutWhy::NotAToken,
+                    });
+                }
+            }
         } else if let Some(class) = part_class(&selector) {
-            let (kept, dropped): (Block, Block) = block
-                .into_iter()
-                .partition(|(property, _)| ALLOWED_PROPERTIES.contains(&property.as_str()));
-            left_out.extend(dropped.into_iter().map(|(property, _)| LeftOut {
-                what: format!("{selector} {{ {property} }}"),
-                why: LeftOutWhy::PropertyNotInSubset,
-            }));
+            let mut kept = Vec::new();
+            for (property, value) in block {
+                let why = if !ALLOWED_PROPERTIES.contains(&property.as_str()) {
+                    Some(LeftOutWhy::PropertyNotInSubset)
+                } else if !value_in_subset(&value) {
+                    Some(LeftOutWhy::ValueNotInSubset)
+                } else {
+                    None
+                };
+                match why {
+                    Some(why) => left_out.push(LeftOut {
+                        what: format!("{selector} {{ {property} }}"),
+                        why,
+                    }),
+                    None => kept.push((property, value)),
+                }
+            }
+            if rules.len() >= MAX_RULES {
+                return Err(too_big("rules", rules.len() + 1, MAX_RULES));
+            }
             rules.push(PartRule {
                 class,
                 declarations: kept,
@@ -143,6 +196,39 @@ pub fn read_theme_css(look: &str, css: &str) -> Result<ThemeRead, SceneRefusal> 
         rules,
         left_out,
     })
+}
+
+fn too_big(field: &str, value: usize, ceiling: usize) -> SceneRefusal {
+    refuse(SceneCode::BoundsBad)
+        .with_text("field", field)
+        .with_number("value", value as u64)
+        .with_number("ceiling", ceiling as u64)
+}
+
+/// Is the value made only of `var(--fs-<token>)`, colours (`#rgb`..`#rrggbbaa`), lengths in pixels, numbers and the keywords?
+fn value_in_subset(value: &str) -> bool {
+    !value.is_empty()
+        && value.split_whitespace().all(|word| {
+            word_is_token(word)
+                || KEYWORDS.contains(&word)
+                || word.strip_suffix("px").is_some_and(is_number)
+                || is_number(word)
+                || word.strip_prefix('#').is_some_and(|hex| {
+                    matches!(hex.len(), 3 | 4 | 6 | 8) && hex.bytes().all(|b| b.is_ascii_hexdigit())
+                })
+        })
+}
+
+fn is_number(text: &str) -> bool {
+    !text.is_empty()
+        && text.bytes().all(|b| b.is_ascii_digit() || b == b'.')
+        && text.bytes().filter(|b| *b == b'.').count() <= 1
+}
+
+fn word_is_token(word: &str) -> bool {
+    word.strip_prefix("var(--fs-")
+        .and_then(|w| w.strip_suffix(')'))
+        .is_some_and(|w| ThemeToken::parse(w).is_ok())
 }
 
 /// The class of a selector that is exactly one `.fs-<block>-<part>` class.

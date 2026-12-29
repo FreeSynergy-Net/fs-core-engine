@@ -107,7 +107,17 @@ impl Token {
     pub const fn kind(self) -> TokenKind {
         match self {
             Self::SpaceSmall | Self::Space | Self::SpaceLarge | Self::Radius => TokenKind::Length,
-            _ => TokenKind::Colour,
+            Self::Page
+            | Self::Surface
+            | Self::Bar
+            | Self::Line
+            | Self::Ink
+            | Self::InkDim
+            | Self::Accent
+            | Self::AccentInk
+            | Self::Problem
+            | Self::ProblemInk
+            | Self::Title => TokenKind::Colour,
         }
     }
 

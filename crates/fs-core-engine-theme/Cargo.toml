@@ -1,6 +1,6 @@
 [package]
 name = "fs-core-engine-theme"
-description = "The reader of a FreeSynergy theme written as CSS: its tokens, the part rules of the defined subset and what it leaves out (a shipped crate; every engine reads a theme here)."
+description = "The reader of the data file of a FreeSynergy engine profile: the capabilities an engine shows and the tokens it requires (a shipped crate; every engine reads its profile here)."
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -11,7 +11,5 @@ publish = ["freesynergy"]
 
 [dependencies]
 fs-core-engine-contract = { path = "../fs-core-engine-contract", version = "0.1.0", registry = "freesynergy" }
-# The one CSS parser the reader wraps (foreign, unchanged): tokens in, no type of it leaves `theme_css`.
-cssparser = "0.38"
 # The data file of an engine profile (TOML, foreign parser unchanged).
 toml = { version = "1", default-features = false, features = ["std", "parse", "serde"] }

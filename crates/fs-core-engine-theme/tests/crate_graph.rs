@@ -6,7 +6,7 @@
 use std::fs;
 
 /// The only dependencies the theme crate may have.
-const ALLOWED: [&str; 2] = ["fs-core-engine-contract", "toml"];
+const ALLOWED: [&str; 2] = ["fs-core-engine", "toml"];
 
 #[test]
 fn the_theme_crate_depends_on_the_contract_and_the_toml_reader_only() {

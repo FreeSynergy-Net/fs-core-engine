@@ -8,7 +8,7 @@
 use std::fs;
 
 /// The only dependencies the kit may have.
-const ALLOWED: [&str; 1] = ["fs-core-engine-contract"];
+const ALLOWED: [&str; 1] = ["fs-core-engine"];
 
 fn dependency_names(manifest: &str) -> Vec<String> {
     let mut inside = false;
@@ -39,6 +39,6 @@ fn the_kit_depends_on_the_engine_contract_only() {
 
 #[test]
 fn the_scan_sees_a_forbidden_name() {
-    let manifest = "[dependencies]\nfs-core-engine-contract = \"1\"\nfs-rpc = \"1\"\n[dev-dependencies]\ntokio = \"1\"\n";
+    let manifest = "[dependencies]\nfs-core-engine = \"1\"\nfs-rpc = \"1\"\n[dev-dependencies]\ntokio = \"1\"\n";
     assert_eq!(forbidden(manifest), ["fs-rpc", "tokio"]);
 }

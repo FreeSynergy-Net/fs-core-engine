@@ -2,7 +2,7 @@
 //!
 //! Pattern: Table of cases - each test reads one small TOML text.
 
-use fs_core_engine_contract::{Capability, SceneCode};
+use fs_core_engine::{Capability, SceneCode};
 use fs_core_engine_theme::read_engine_profile;
 
 const GOOD: &str = "[capabilities]\nshadow = \"yes\"\ngradient = \"no\"\n\n[tokens]\nrequired = [\"page\", \"ink\"]\n";

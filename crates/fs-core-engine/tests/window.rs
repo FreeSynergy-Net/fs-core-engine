@@ -5,7 +5,7 @@
 mod common;
 
 use common::scene;
-use fs_core_engine_contract::{
+use fs_core_engine::{
     DisplayText, EngineCapabilities, FrameFormat, LookName, MaxSize, SceneCode, WINDOW_SIDE_MAX,
     WINDOW_SIDE_MIN, WindowSpec,
 };
@@ -22,7 +22,7 @@ fn capabilities(looks: &[&str]) -> EngineCapabilities {
             .iter()
             .map(|l| LookName::parse(l).expect("a look name"))
             .collect(),
-        profile: fs_core_engine_contract::EngineProfile::default(),
+        profile: fs_core_engine::EngineProfile::default(),
     }
 }
 

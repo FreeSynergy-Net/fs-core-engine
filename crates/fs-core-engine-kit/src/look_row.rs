@@ -4,7 +4,7 @@
 //!
 //! Written with AI help (Claude Sonnet 5.5).
 
-use fs_core_engine_contract::{EngineDraw, LookName, SceneCode};
+use fs_core_engine::{EngineDraw, LookName, SceneCode};
 
 use crate::conformance::{Outcome, draw, scene_of};
 

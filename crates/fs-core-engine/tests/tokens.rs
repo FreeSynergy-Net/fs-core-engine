@@ -3,7 +3,7 @@
 //!
 //! Pattern: Table of cases - each test builds one theme from pairs and reads the answer.
 
-use fs_core_engine_contract::{SceneCode, Token, TokenKind, TokenSet, TokenValue};
+use fs_core_engine::{SceneCode, Token, TokenKind, TokenSet, TokenValue};
 
 #[test]
 fn every_token_has_its_own_word_and_parses_back() {

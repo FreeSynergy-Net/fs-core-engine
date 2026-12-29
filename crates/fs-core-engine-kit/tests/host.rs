@@ -7,7 +7,7 @@
 
 use std::fs;
 
-use fs_core_engine_contract::{
+use fs_core_engine::{
     AiMark, BlockName, ConnectionAudience, DisplayText, FrameFace, Geometry, Gesture, IconName,
     LookName, Node, NodeId, Point, RawInput, Scene, SceneCode, TrustedLayer,
 };
@@ -111,7 +111,7 @@ fn trusted_events_need_the_compositor_connection_before_the_target_is_looked_at(
         host.connect(FakeStamp::client()),
     );
     let own = host.open_target(&mut client);
-    for target in [own, fs_core_engine_contract::DrawTarget(999)] {
+    for target in [own, fs_core_engine::DrawTarget(999)] {
         let refused = host.deliver_trusted(&client, target).unwrap_err();
         assert_eq!(
             refused.code(),

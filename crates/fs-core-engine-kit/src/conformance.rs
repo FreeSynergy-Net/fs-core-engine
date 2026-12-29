@@ -5,7 +5,7 @@
 //!
 //! Written with AI help (Claude Sonnet 5.5).
 
-use fs_core_engine_contract::{
+use fs_core_engine::{
     AiMark, BlockName, ConnectionAudience, DisplayText, DrawTarget, EngineDraw, FrameFace,
     Geometry, IconName, LookName, Node, NodeId, Scene, SceneCode, TrustedLayer,
 };
@@ -90,7 +90,7 @@ pub(crate) fn draw(
     engine: &dyn EngineDraw,
     target: u64,
     scene: &Scene,
-) -> Result<fs_core_engine_contract::Frame, fs_core_engine_contract::SceneRefusal> {
+) -> Result<fs_core_engine::Frame, fs_core_engine::SceneRefusal> {
     let checked = scene.check_for(ConnectionAudience::Compositor)?;
     engine.draw(DrawTarget(target), checked)
 }

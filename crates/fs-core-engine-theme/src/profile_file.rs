@@ -3,7 +3,7 @@
 //! Pattern: Adapter (the foreign TOML reader behind one function) over the contract's `EngineProfile`, which checks the words. Every engine
 //! reads its `data/engine-profile.toml` here; a file that is not of this shape is refused with the contract's refusal, never `None`.
 
-use fs_core_engine_contract::{EngineProfile, SceneCode, SceneRefusal, refuse};
+use fs_core_engine::{EngineProfile, SceneCode, SceneRefusal, refuse};
 
 /// The profile of the text of a profile file.
 ///

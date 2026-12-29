@@ -10,7 +10,7 @@ mod common;
 use std::sync::Mutex;
 
 use common::{node, scene};
-use fs_core_engine_contract::{
+use fs_core_engine::{
     CheckedScene, ConnectionAudience, DrawStep, DrawTarget, EngineCapabilities, EngineDraw, Frame,
     FrameFormat, MaxSize, NodeId, Scene, SceneEvent, SceneRefusal, TrustedEvent, draw_order,
 };
@@ -30,7 +30,7 @@ impl EngineDraw for Recording {
             },
             formats: vec![FrameFormat::Png],
             looks: Vec::new(),
-            profile: fs_core_engine_contract::EngineProfile::default(),
+            profile: fs_core_engine::EngineProfile::default(),
         }
     }
     fn draw(&self, _target: DrawTarget, scene: CheckedScene<'_>) -> Result<Frame, SceneRefusal> {
@@ -122,7 +122,7 @@ fn the_clip_precedes_every_client_step_and_is_absent_only_without_a_safe_zone() 
         .unwrap();
     assert!(first_node > 0);
     let mut without_zone = scene(node(1, "window"));
-    without_zone.trusted = fs_core_engine_contract::TrustedLayer::empty();
+    without_zone.trusted = fs_core_engine::TrustedLayer::empty();
     let steps = draw_order(&without_zone);
     assert_eq!(steps, [DrawStep::Node(NodeId::new(1))]);
 }

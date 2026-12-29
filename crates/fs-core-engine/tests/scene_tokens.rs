@@ -3,7 +3,7 @@
 //!
 //! Pattern: Table of cases.
 
-use fs_core_engine_contract::{
+use fs_core_engine::{
     PostEffect, SceneCode, SceneToken, SceneTokenSet, TokenKind, TokenValue,
 };
 

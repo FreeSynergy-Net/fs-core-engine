@@ -1,7 +1,7 @@
 [workspace]
 resolver = "2"
 members = [
-    "crates/fs-core-engine-contract",
+    "crates/fs-core-engine",
     "crates/fs-core-engine-kit",
     "crates/fs-core-engine-theme",
 ]

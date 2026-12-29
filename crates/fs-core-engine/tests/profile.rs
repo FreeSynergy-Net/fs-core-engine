@@ -3,7 +3,7 @@
 //!
 //! Pattern: Table of cases - each test builds one profile from pairs and reads the answer.
 
-use fs_core_engine_contract::{Capability, EngineProfile, SceneCode, Shown, Token, TokenSet};
+use fs_core_engine::{Capability, EngineProfile, SceneCode, Shown, Token, TokenSet};
 
 fn profile(yes: &[&str], required: &[&str]) -> EngineProfile {
     let pairs: Vec<(&str, &str)> = yes.iter().map(|w| (*w, "yes")).collect();

@@ -8,7 +8,7 @@
 mod common;
 
 use common::{node, scene};
-use fs_core_engine_contract::{
+use fs_core_engine::{
     BlockName, DEPTH_CODE_CEILING, DisplayText, EXTENT_CODE_CEILING, Geometry, NAME_MAX, Node,
     SceneBounds, SceneCode, TEXT_MAX, WIDTH_CODE_CEILING,
 };

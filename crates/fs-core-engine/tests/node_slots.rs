@@ -5,7 +5,7 @@
 mod common;
 
 use common::node;
-use fs_core_engine_contract::{DisplayText, PictureName, SlotName, SlotValue};
+use fs_core_engine::{DisplayText, PictureName, SlotName, SlotValue};
 
 fn name(word: &str) -> SlotName {
     SlotName::parse(word).expect("slot name")

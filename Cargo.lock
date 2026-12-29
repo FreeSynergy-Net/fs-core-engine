@@ -11,10 +11,11 @@ checksum = "00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826"
 [[package]]
 name = "fs-core-code"
 version = "0.4.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-core-registry?rev=d17fbc62628d60e324f668cc704035f4ab375ca7#d17fbc62628d60e324f668cc704035f4ab375ca7"
+source = "sparse+https://raw.githubusercontent.com/FreeSynergy-Net/Repository/main/crates/"
+checksum = "628189526e8adb6be1f9bb05376d7df9224056e7ac1c6e70ba7dc2a04533f9cd"
 
 [[package]]
-name = "fs-core-engine-contract"
+name = "fs-core-engine"
 version = "0.1.0"
 dependencies = [
  "fs-core-code",
@@ -24,14 +25,14 @@ dependencies = [
 name = "fs-core-engine-kit"
 version = "0.1.0"
 dependencies = [
- "fs-core-engine-contract",
+ "fs-core-engine",
 ]
 
 [[package]]
 name = "fs-core-engine-theme"
 version = "0.1.0"
 dependencies = [
- "fs-core-engine-contract",
+ "fs-core-engine",
  "toml",
 ]
 

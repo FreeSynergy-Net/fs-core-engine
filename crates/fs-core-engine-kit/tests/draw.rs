@@ -5,7 +5,7 @@
 //!
 //! Written with AI help (Claude Sonnet 5.5).
 
-use fs_core_engine_contract::{
+use fs_core_engine::{
     AiMark, BlockName, ConnectionAudience, DisplayText, DrawTarget, EngineDraw, FrameFace,
     Geometry, Gesture, IconName, LookName, Node, NodeId, Point, RawInput, Scene, SceneCode,
     TrustedLayer,
@@ -181,7 +181,7 @@ fn an_unknown_target_answers_an_empty_list_and_the_audience_check_still_comes_fi
 
 #[test]
 fn a_failing_fake_answers_engine_failed_and_records_no_scene() {
-    use fs_core_engine_contract::{EngineFailure, engine_failed};
+    use fs_core_engine::{EngineFailure, engine_failed};
     let engine = FakeEngineDraw::new().failing_with(EngineFailure::DeviceLost);
     let refused = engine
         .submit(DrawTarget(1), ConnectionAudience::Compositor, &scene(1))

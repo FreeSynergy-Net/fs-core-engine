@@ -8,7 +8,7 @@
 use std::collections::HashMap;
 use std::sync::Mutex;
 
-use fs_core_engine_contract::{
+use fs_core_engine::{
     BlockName, CheckedScene, ConnectionAudience, DrawTarget, EngineCapabilities, EngineDraw, Frame,
     FrameFormat, LookName, MaxSize, Node, SceneCode, SceneEvent, SceneRefusal, SlotValue,
     TrustedEvent, refuse,
@@ -76,7 +76,7 @@ impl EngineDraw for ReferenceEngine {
             },
             formats: vec![FrameFormat::Png],
             looks: vec![LookName::parse("default").expect("a look name")],
-            profile: fs_core_engine_contract::EngineProfile::default(),
+            profile: fs_core_engine::EngineProfile::default(),
         }
     }
 

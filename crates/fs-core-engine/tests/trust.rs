@@ -8,7 +8,7 @@ mod common;
 
 use common::{node, scene};
 use fs_core_code::ErrorCode;
-use fs_core_engine_contract::{
+use fs_core_engine::{
     ConnectionAudience, SceneCode, SceneRefusal, TRUSTED_RANGE_START, TrustedLayer, TrustedNodeId,
 };
 
@@ -45,8 +45,8 @@ fn a_trusted_block_in_the_client_tree_is_refused() {
         SceneCode::TrustedNodeInClientTree
     );
     let in_list = node(1, "window").with_slot(
-        fs_core_engine_contract::SlotName::parse("rows").unwrap(),
-        fs_core_engine_contract::SlotValue::List(vec![node(2, "trusted-prompt")]),
+        fs_core_engine::SlotName::parse("rows").unwrap(),
+        fs_core_engine::SlotValue::List(vec![node(2, "trusted-prompt")]),
     );
     assert_eq!(
         code(scene(in_list).check()),
@@ -144,7 +144,7 @@ fn a_checked_scene_for_another_audience_never_carries_a_trusted_layer() {
 #[test]
 fn engine_failed_has_its_key_and_one_closed_word() {
     use fs_core_code::Param;
-    use fs_core_engine_contract::{EngineFailure, engine_failed};
+    use fs_core_engine::{EngineFailure, engine_failed};
     let refused = engine_failed(EngineFailure::OutOfMemory);
     assert_eq!(refused.code(), SceneCode::EngineFailed);
     assert_eq!(

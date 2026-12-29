@@ -8,7 +8,7 @@
 mod common;
 
 use common::{node, scene, trusted_with_prompt};
-use fs_core_engine_contract::{
+use fs_core_engine::{
     DisplayText, Geometry, Gesture, KeyName, Node, NodeId, NodeState, Point, PromptKind, RawInput,
     Routed, Scene, SceneEvent, StateFlag, TrustedEvent, TrustedNodeId, route_input,
 };
@@ -17,7 +17,7 @@ use fs_core_engine_contract::{
 fn client_scene() -> Scene {
     let child = Node::new(
         NodeId::new(2),
-        fs_core_engine_contract::BlockName::parse("button").unwrap(),
+        fs_core_engine::BlockName::parse("button").unwrap(),
         Geometry::new(10, 10, 80, 60).unwrap(),
     );
     scene(node(1, "window").with_child(child))
@@ -101,7 +101,7 @@ fn a_press_inside_the_safe_zone_or_the_frame_over_a_client_node_goes_to_the_trus
     assert!(
         matches!(frame, Routed::Trusted(TrustedEvent { node, .. }) if node == TrustedNodeId::FRAME)
     );
-    scene.trusted = fs_core_engine_contract::TrustedLayer::empty();
+    scene.trusted = fs_core_engine::TrustedLayer::empty();
     assert!(matches!(
         route_input(&scene, press(50, 5)),
         Routed::Client(_)
@@ -120,7 +120,7 @@ fn the_topmost_client_node_wins_and_a_miss_is_dropped() {
 fn a_key_without_a_prompt_goes_to_the_focused_node_or_is_dropped() {
     let focused = Node::new(
         NodeId::new(3),
-        fs_core_engine_contract::BlockName::parse("field").unwrap(),
+        fs_core_engine::BlockName::parse("field").unwrap(),
         Geometry::new(0, 0, 10, 10).unwrap(),
     )
     .with_state(NodeState::default().with(StateFlag::Focused));
@@ -160,7 +160,7 @@ fn a_key_without_a_prompt_goes_to_the_focused_node_or_is_dropped() {
 fn the_repeat_marker_of_a_key_reaches_the_node_unchanged() {
     let focused = Node::new(
         NodeId::new(3),
-        fs_core_engine_contract::BlockName::parse("field").unwrap(),
+        fs_core_engine::BlockName::parse("field").unwrap(),
         Geometry::new(0, 0, 10, 10).unwrap(),
     )
     .with_state(NodeState::default().with(StateFlag::Focused));

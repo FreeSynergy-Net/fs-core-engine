@@ -5,7 +5,7 @@
 //!
 //! Written with AI help (Claude Sonnet 5.5).
 
-use fs_core_engine_contract::{BlockName, MENU_BAR, MENU_ENTRY, STATUS_LINE};
+use fs_core_engine::{BlockName, MENU_BAR, MENU_ENTRY, STATUS_LINE};
 
 #[test]
 fn the_window_block_names_parse_and_differ() {

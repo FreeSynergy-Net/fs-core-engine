@@ -5,7 +5,7 @@
 //!
 //! Written with AI help (Claude Sonnet 5.5).
 
-use fs_core_engine_contract::KeyName;
+use fs_core_engine::KeyName;
 
 #[test]
 fn the_documented_key_spellings_parse() {

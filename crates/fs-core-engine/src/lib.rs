@@ -1,4 +1,4 @@
-//! `fs-core-engine-contract`: the ONE draw contract of the display engines (the compositor is its caller). A window is one [`Scene`]: a look, a tree of [`Node`]s whose slots
+//! `fs-core-engine`: the ONE draw contract of the display engines (the compositor is its caller). A window is one [`Scene`]: a look, a tree of [`Node`]s whose slots
 //! hold values that are already bound and displayed, and a [`TrustedLayer`] only the compositor fills. The engine draws it
 //! ([`EngineDraw`]) and hands back gestures ([`SceneEvent`]).
 //!

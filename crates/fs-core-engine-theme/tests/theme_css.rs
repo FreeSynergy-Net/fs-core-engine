@@ -53,6 +53,7 @@ fn a_complete_theme_gives_its_tokens_its_part_rules_and_what_it_leaves_out() {
         left,
         [
             (".fs-grid-row { gap }", LeftOutWhy::PropertyNotInSubset),
+            (".fs-grid-row { color }", LeftOutWhy::ValueNotInSubset),
             (
                 ".fs-item-disabled .fs-item-label",
                 LeftOutWhy::SelectorNotInSubset
@@ -138,8 +139,9 @@ fn a_value_of_the_wrong_kind_for_its_property_is_listed() {
         root(None)
     );
     let read = read_theme_css("night", &css).expect("a theme");
-    assert_eq!(read.rules[0].declarations.len(), 1);
-    assert_eq!(read.left_out.len(), 4);
+    // `bold` is a keyword and `color` takes keywords: the keyword list is one global list (card K5: per-property keyword lists)
+    assert_eq!(read.rules[0].declarations.len(), 2);
+    assert_eq!(read.left_out.len(), 3);
     assert!(
         read.left_out
             .iter()

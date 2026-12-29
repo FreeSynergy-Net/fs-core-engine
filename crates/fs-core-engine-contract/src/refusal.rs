@@ -42,6 +42,8 @@ pub enum SceneCode {
     /// The scene carries a trusted prompt (vault or door) and the engine cannot answer one yet (it has no input): refused before anything is
     /// drawn, so no confirmation is shown nowhere while the compositor thinks it is shown.
     PromptUnsupported,
+    /// The data file of an engine profile is not readable: not TOML, or not of the shape `[capabilities]` and `[tokens] required`.
+    ProfileUnreadable,
     /// `{capability}`: an engine profile names a capability that does not exist.
     CapabilityUnknown,
     /// `{capability}`: the value of a capability in an engine profile is not `yes` or `no`.
@@ -79,6 +81,7 @@ impl ErrorCode for SceneCode {
         Self::BlockUnsupported,
         Self::LookUnsupported,
         Self::PromptUnsupported,
+        Self::ProfileUnreadable,
         Self::CapabilityUnknown,
         Self::CapabilityValueBad,
         Self::TokenUnknown,
@@ -105,6 +108,7 @@ impl ErrorCode for SceneCode {
             Self::BlockUnsupported => "block-unsupported",
             Self::LookUnsupported => "look-unsupported",
             Self::PromptUnsupported => "prompt-unsupported",
+            Self::ProfileUnreadable => "profile-unreadable",
             Self::CapabilityUnknown => "capability-unknown",
             Self::CapabilityValueBad => "capability-value-bad",
             Self::TokenUnknown => "token-unknown",

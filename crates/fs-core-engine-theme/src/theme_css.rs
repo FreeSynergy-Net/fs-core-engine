@@ -123,7 +123,7 @@ pub fn read_theme_css(look: &str, css: &str) -> Result<ThemeRead, SceneRefusal> 
         } else if let Some(class) = part_class(&selector) {
             let mut kept = Vec::new();
             for (property, value) in block {
-                let why = if !allowed_kinds(&property).is_some() {
+                let why = if allowed_kinds(&property).is_none() {
                     Some(LeftOutWhy::PropertyNotInSubset)
                 } else if !value_in_subset(&property, &value) {
                     Some(LeftOutWhy::ValueNotInSubset)

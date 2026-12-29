@@ -8,11 +8,11 @@ use fs_core_engine_contract::{EngineProfile, SceneCode, SceneRefusal, refuse};
 /// The profile of the text of a profile file.
 ///
 /// # Errors
-/// `capability-value-bad` (with `capability` = `profile`) for text that is not TOML or has not the shape above; the refusals of
+/// `profile-unreadable` for text that is not TOML or has not the shape above; the refusals of
 /// `EngineProfile::from_pairs` for an unknown capability, a value other than yes or no, a capability named twice or a required word that
 /// is no token.
 pub fn read_engine_profile(text: &str) -> Result<EngineProfile, SceneRefusal> {
-    let bad = || refuse(SceneCode::CapabilityValueBad).with_text("capability", "profile");
+    let bad = || refuse(SceneCode::ProfileUnreadable);
     let table: toml::Table = text.parse().map_err(|_| bad())?;
     let capabilities: Vec<(&str, &str)> = table
         .get("capabilities")

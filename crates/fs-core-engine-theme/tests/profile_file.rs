@@ -24,7 +24,7 @@ fn text_that_is_not_toml_or_has_the_wrong_shape_is_refused() {
         "[capabilities]\nshadow = \"yes\"\n\n[tokens]\nrequired = [3]\n",
     ] {
         let refused = read_engine_profile(text).unwrap_err();
-        assert_eq!(refused.code(), SceneCode::CapabilityValueBad, "{text}");
+        assert_eq!(refused.code(), SceneCode::ProfileUnreadable, "{text}");
     }
 }
 

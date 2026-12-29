@@ -4,7 +4,7 @@ Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
 
-- Renamed after the tree rule (A2): the contract crate `fs-core-engine-contract` is now `fs-core-engine` (named like the repo, as `fs-core-os`; library `fs_core_engine`, directory `crates/fs-core-engine`); the test kit stays `fs-core-engine-kit` beside it. Real engines are their own repos `fs-engine-<name>` that implement it. No alias, no re-export of the old name. Behaviour unchanged. Written with AI help (Claude Sonnet 5.5).
+- Renamed after the tree rule (the root crate is named like its repo): the contract crate `fs-core-engine-contract` is now `fs-core-engine` (named like the repo, as `fs-core-os`; library `fs_core_engine`, directory `crates/fs-core-engine`); the test kit stays `fs-core-engine-kit` beside it. Real engines are their own repos `fs-engine-<name>` that implement it. No alias, no re-export of the old name. Behaviour unchanged. Written with AI help (Claude Sonnet 5.5).
 
 ## 0.1.0
 

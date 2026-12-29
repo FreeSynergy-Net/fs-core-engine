@@ -33,6 +33,7 @@ impl EngineDraw for Counting {
             },
             formats: vec![FrameFormat::Png],
             looks: vec![LookName::parse("default").expect("name")],
+            profile: fs_core_engine_contract::EngineProfile::default(),
         }
     }
     fn draw(&self, _target: DrawTarget, scene: CheckedScene<'_>) -> Result<Frame, SceneRefusal> {

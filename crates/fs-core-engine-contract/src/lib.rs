@@ -21,6 +21,7 @@ mod event;
 mod geometry;
 mod names;
 mod node;
+mod profile;
 mod refusal;
 mod route;
 mod scene;
@@ -40,6 +41,7 @@ pub use names::{
 pub use node::{
     Node, NodeId, NodeState, Slot, SlotValue, StateFlag, TRUSTED_RANGE_START, TrustedNodeId,
 };
+pub use profile::{Capability, EngineProfile, Shown};
 pub use refusal::{EngineFailure, SceneCode, SceneRefusal, engine_failed, refuse};
 pub use route::{RawInput, Routed, route_input};
 pub use scene::{

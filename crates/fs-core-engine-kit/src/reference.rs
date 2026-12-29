@@ -76,6 +76,7 @@ impl EngineDraw for ReferenceEngine {
             },
             formats: vec![FrameFormat::Png],
             looks: vec![LookName::parse("default").expect("a look name")],
+            profile: fs_core_engine_contract::EngineProfile::default(),
         }
     }
 

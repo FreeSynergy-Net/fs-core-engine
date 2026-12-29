@@ -42,6 +42,10 @@ pub enum SceneCode {
     /// The scene carries a trusted prompt (vault or door) and the engine cannot answer one yet (it has no input): refused before anything is
     /// drawn, so no confirmation is shown nowhere while the compositor thinks it is shown.
     PromptUnsupported,
+    /// `{capability}`: an engine profile names a capability that does not exist.
+    CapabilityUnknown,
+    /// `{capability}`: the value of a capability in an engine profile is not `yes` or `no`.
+    CapabilityValueBad,
     /// `{token}`: a theme names a token that does not exist.
     TokenUnknown,
     /// `{token}`: the value of a token is not of the kind of the token (a colour is `#rrggbb` or `#rrggbbaa`, a length is `<n>px`).
@@ -75,6 +79,8 @@ impl ErrorCode for SceneCode {
         Self::BlockUnsupported,
         Self::LookUnsupported,
         Self::PromptUnsupported,
+        Self::CapabilityUnknown,
+        Self::CapabilityValueBad,
         Self::TokenUnknown,
         Self::TokenValueBad,
         Self::SizeUnsupported,
@@ -99,6 +105,8 @@ impl ErrorCode for SceneCode {
             Self::BlockUnsupported => "block-unsupported",
             Self::LookUnsupported => "look-unsupported",
             Self::PromptUnsupported => "prompt-unsupported",
+            Self::CapabilityUnknown => "capability-unknown",
+            Self::CapabilityValueBad => "capability-value-bad",
             Self::TokenUnknown => "token-unknown",
             Self::TokenValueBad => "token-value-bad",
             Self::SizeUnsupported => "size-unsupported",

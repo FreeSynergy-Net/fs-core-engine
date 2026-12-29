@@ -116,6 +116,7 @@ impl EngineDraw for FakeEngineDraw {
             },
             formats: vec![FrameFormat::JpegXl, FrameFormat::Png],
             looks: Vec::new(),
+            profile: fs_core_engine_contract::EngineProfile::default(),
         }
     }
 

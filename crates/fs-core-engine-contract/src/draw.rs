@@ -12,6 +12,7 @@ use crate::event::{SceneEvent, TrustedEvent};
 use crate::geometry::Geometry;
 use crate::names::{BlockName, LookName};
 use crate::node::NodeId;
+use crate::profile::EngineProfile;
 use crate::refusal::{SceneCode, SceneRefusal, refuse};
 use crate::scene::{CheckedScene, Scene};
 use crate::trusted::ConnectionAudience;
@@ -50,6 +51,8 @@ pub struct EngineCapabilities {
     pub formats: Vec<FrameFormat>,
     /// The look names the engine has (the themes it can draw a scene in); a scene of another look is refused as `look-unsupported`.
     pub looks: Vec<LookName>,
+    /// What the engine shows of the capability words and which tokens it requires (its profile, data of the engine).
+    pub profile: EngineProfile,
 }
 
 impl EngineCapabilities {

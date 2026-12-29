@@ -22,6 +22,7 @@ fn capabilities(looks: &[&str]) -> EngineCapabilities {
             .iter()
             .map(|l| LookName::parse(l).expect("a look name"))
             .collect(),
+        profile: fs_core_engine_contract::EngineProfile::default(),
     }
 }
 

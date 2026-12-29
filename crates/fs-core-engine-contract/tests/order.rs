@@ -30,6 +30,7 @@ impl EngineDraw for Recording {
             },
             formats: vec![FrameFormat::Png],
             looks: Vec::new(),
+            profile: fs_core_engine_contract::EngineProfile::default(),
         }
     }
     fn draw(&self, _target: DrawTarget, scene: CheckedScene<'_>) -> Result<Frame, SceneRefusal> {

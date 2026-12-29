@@ -29,7 +29,6 @@ mod scene_tokens;
 mod token_value;
 mod tokens;
 mod trusted;
-mod unsafe_text;
 mod window;
 
 pub use draw::{
@@ -55,5 +54,4 @@ pub use scene_tokens::{SceneToken, SceneTokenSet};
 pub use token_value::{NUMBER_MAX, PostEffect, TokenValue};
 pub use tokens::{LENGTH_MAX_PX, Token, TokenKind, TokenSet};
 pub use trusted::{AiMark, ConnectionAudience, FrameFace, PromptFace, PromptKind, TrustedLayer};
-pub use unsafe_text::is_unsafe_character;
 pub use window::{Presenting, WINDOW_SIDE_MAX, WINDOW_SIDE_MIN, WindowHost, WindowSpec};

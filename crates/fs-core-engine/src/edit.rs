@@ -290,7 +290,7 @@ impl HostText {
         if let Some(at) = cursor {
             offset_ok(text, at)?;
         }
-        self.text = text.to_owned();
+        text.clone_into(&mut self.text);
         self.revision = self.revision.next();
         self.next_step = 0;
         Ok(SetText {

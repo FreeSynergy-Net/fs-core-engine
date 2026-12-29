@@ -39,6 +39,10 @@ pub enum SceneCode {
     BlockUnsupported,
     /// `{look}`: the engine does not have this look (theme).
     LookUnsupported,
+    /// `{token}`: a theme names a token that does not exist.
+    TokenUnknown,
+    /// `{token}`: the value of a token is not of the kind of the token (a colour is `#rrggbb` or `#rrggbbaa`, a length is `<n>px`).
+    TokenValueBad,
     /// `{width, height}`: the engine cannot draw at this size.
     SizeUnsupported,
     /// `{failure}`: the engine could not draw this scene for a reason of its own (device lost, out of memory, driver error). The word
@@ -67,6 +71,8 @@ impl ErrorCode for SceneCode {
         Self::BoundsBad,
         Self::BlockUnsupported,
         Self::LookUnsupported,
+        Self::TokenUnknown,
+        Self::TokenValueBad,
         Self::SizeUnsupported,
         Self::EngineFailed,
         Self::TargetNotYours,
@@ -88,6 +94,8 @@ impl ErrorCode for SceneCode {
             Self::BoundsBad => "bounds-bad",
             Self::BlockUnsupported => "block-unsupported",
             Self::LookUnsupported => "look-unsupported",
+            Self::TokenUnknown => "token-unknown",
+            Self::TokenValueBad => "token-value-bad",
             Self::SizeUnsupported => "size-unsupported",
             Self::EngineFailed => "engine-failed",
             Self::TargetNotYours => "target-not-yours",

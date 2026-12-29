@@ -175,6 +175,63 @@ impl Node {
         self
     }
 
+    /// The value of the slot called `name`, when the node has one.
+    #[must_use]
+    pub fn slot(&self, name: &str) -> Option<&SlotValue> {
+        self.slots
+            .iter()
+            .find(|s| s.name.as_str() == name)
+            .map(|s| &s.value)
+    }
+
+    /// The displayed text of the slot `name`; a secret reads as `None` (an engine draws its own dots, never a length).
+    #[must_use]
+    pub fn text_slot(&self, name: &str) -> Option<&str> {
+        match self.slot(name) {
+            Some(SlotValue::Text(text)) => Some(text.as_str()),
+            _ => None,
+        }
+    }
+
+    /// The whole number of the slot `name`.
+    #[must_use]
+    pub fn number_slot(&self, name: &str) -> Option<i64> {
+        match self.slot(name) {
+            Some(SlotValue::Number(n)) => Some(*n),
+            _ => None,
+        }
+    }
+
+    /// The yes or no of the slot `name`; a missing slot is no.
+    #[must_use]
+    pub fn flag_slot(&self, name: &str) -> bool {
+        matches!(self.slot(name), Some(SlotValue::Flag(true)))
+    }
+
+    /// The picture NAME of the slot `name` (a text of the same name is no picture).
+    #[must_use]
+    pub fn picture_slot(&self, name: &str) -> Option<&str> {
+        match self.slot(name) {
+            Some(SlotValue::Picture(picture)) => Some(picture.as_str()),
+            _ => None,
+        }
+    }
+
+    /// The items of the list slot `name`; a missing slot is an empty list.
+    #[must_use]
+    pub fn list_slot(&self, name: &str) -> &[Node] {
+        match self.slot(name) {
+            Some(SlotValue::List(items)) => items,
+            _ => &[],
+        }
+    }
+
+    /// Is the slot `name` a secret?
+    #[must_use]
+    pub fn is_masked(&self, name: &str) -> bool {
+        matches!(self.slot(name), Some(SlotValue::Masked))
+    }
+
     /// All nodes of this tree in drawing order: a node, then the nodes of its slot lists, then its children.
     pub(crate) fn preorder<'a>(&'a self, out: &mut Vec<&'a Node>) {
         out.push(self);

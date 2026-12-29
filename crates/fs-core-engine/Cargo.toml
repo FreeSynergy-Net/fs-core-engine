@@ -1,5 +1,5 @@
 [package]
-name = "fs-core-engine-contract"
+name = "fs-core-engine"
 description = "The draw contract of the FreeSynergy display engines: the scene of one window (bound, displayed values only), its trusted layer and the engine draw port (contract only)."
 version.workspace = true
 edition.workspace = true

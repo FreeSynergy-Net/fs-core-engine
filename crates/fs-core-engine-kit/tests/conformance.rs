@@ -1,6 +1,6 @@
 //! Tests: the conformance suite passes the fake engine and names the rows a flawed engine fails.
 
-use fs_core_engine_contract::{
+use fs_core_engine::{
     BlockName, CheckedScene, ConnectionAudience, DrawTarget, EngineCapabilities, EngineDraw, Frame,
     FrameFormat, MaxSize, SceneEvent, SceneRefusal, TrustedEvent,
 };
@@ -37,8 +37,8 @@ impl EngineDraw for Counting {
     fn draw(&self, _target: DrawTarget, scene: CheckedScene<'_>) -> Result<Frame, SceneRefusal> {
         let root = &scene.scene().root;
         if root.block.as_str() != "probe-block" || !root.children.is_empty() {
-            return Err(fs_core_engine_contract::refuse(
-                fs_core_engine_contract::SceneCode::BlockUnsupported,
+            return Err(fs_core_engine::refuse(
+                fs_core_engine::SceneCode::BlockUnsupported,
             ));
         }
         let n = self.0.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
@@ -61,8 +61,8 @@ impl EngineDraw for Counting {
         if a == ConnectionAudience::Compositor {
             Ok(Vec::new())
         } else {
-            Err(fs_core_engine_contract::refuse(
-                fs_core_engine_contract::SceneCode::TrustedEventsNeedCompositorAudience,
+            Err(fs_core_engine::refuse(
+                fs_core_engine::SceneCode::TrustedEventsNeedCompositorAudience,
             ))
         }
     }
@@ -126,7 +126,7 @@ fn an_engine_that_checks_the_root_block_only_fails_e1() {
 
 #[test]
 fn the_reference_engine_refuses_an_unnamed_block_inside_a_list_slot() {
-    use fs_core_engine_contract::{
+    use fs_core_engine::{
         ConnectionAudience, DrawTarget, Geometry, Node, NodeId, SceneCode, SlotName, SlotValue,
     };
     let engine = ReferenceEngine::drawing(&["probe-block"]);
@@ -201,7 +201,7 @@ fn the_reference_engine_passes_the_two_window_row() {
 
 #[test]
 fn closing_a_window_drops_its_queued_events_and_leaves_the_other_window_its_own() {
-    use fs_core_engine_contract::{Gesture, NodeId};
+    use fs_core_engine::{Gesture, NodeId};
     let engine = ReferenceEngine::drawing(&["probe-block"]);
     let scroll = |node| SceneEvent {
         node: NodeId::new(node),

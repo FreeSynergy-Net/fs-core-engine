@@ -12,7 +12,7 @@
 use std::collections::HashSet;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use fs_core_engine_contract::{
+use fs_core_engine::{
     ConnectionAudience, DrawTarget, EngineDraw, Frame, Scene, SceneCode, SceneEvent, SceneRefusal,
     TrustedEvent, refuse,
 };

@@ -5,7 +5,7 @@
 //! Written with AI help (Claude Sonnet 5.5).
 #![allow(dead_code)]
 
-use fs_core_engine_contract::{
+use fs_core_engine::{
     AiMark, BlockName, DisplayText, FrameFace, Geometry, IconName, LookName, Node, NodeId,
     PromptFace, PromptKind, Scene, TrustedLayer,
 };

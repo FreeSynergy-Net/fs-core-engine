@@ -9,7 +9,7 @@ source = "sparse+https://raw.githubusercontent.com/FreeSynergy-Net/Repository/ma
 checksum = "628189526e8adb6be1f9bb05376d7df9224056e7ac1c6e70ba7dc2a04533f9cd"
 
 [[package]]
-name = "fs-core-engine-contract"
+name = "fs-core-engine"
 version = "0.1.0"
 dependencies = [
  "fs-core-code",
@@ -19,5 +19,5 @@ dependencies = [
 name = "fs-core-engine-kit"
 version = "0.1.0"
 dependencies = [
- "fs-core-engine-contract",
+ "fs-core-engine",
 ]

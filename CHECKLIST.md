@@ -5,4 +5,4 @@
 3. Card: real input plumbing (pointer, keyboard, text input from the platform into `RawInput`, hit testing against real layout) behind `route_input`; the contract only fixes the routing rules.
 4. Card: a compositor head needs a row: an AI-run window always carries the AI mark; frame and AI mark are optional in `TrustedLayer` only for the empty layer.
 5. Card: what `forget` does to queued events is a test of the reference engine (the port has no way to inject a gesture). When the port gets one, that case moves into row E8 for every engine.
-
+6. Card (ruling 13094 K3): scene parts in the part-rule subset (`.fs-scene-<part>` rules) are NOT built. `fs-operator-theme` lists such a rule as left out (`SelectorNotInSubset`) and never takes it as a UI part rule; build the rule subset for scene parts (which properties, which kinds of value, which scene parts exist) before a theme may restyle a scene part.

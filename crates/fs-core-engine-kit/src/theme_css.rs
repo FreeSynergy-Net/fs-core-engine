@@ -10,24 +10,10 @@
 //! Written with AI help (Claude Sonnet 5.5).
 
 use cssparser::{ParseError, Parser, Token};
-use fs_core_engine_contract::{SceneCode, SceneRefusal, Token as ThemeToken, TokenSet, refuse};
+use fs_core_engine_contract::{SceneCode, SceneRefusal, TokenSet, refuse};
 
-/// The properties a part rule may carry, kept as data. Layout (width, gap, alignment, overflow) is the drawer's, never a theme's.
-pub const ALLOWED_PROPERTIES: [&str; 13] = [
-    "color",
-    "background",
-    "border",
-    "border-top",
-    "border-bottom",
-    "border-left",
-    "border-right",
-    "border-radius",
-    "padding",
-    "font-size",
-    "font-weight",
-    "text-decoration",
-    "opacity",
-];
+pub use crate::theme_values::{ALLOWED_PROPERTIES, ValueKind};
+use crate::theme_values::{allowed_kinds, value_in_subset};
 
 /// The most bytes of a theme text (a theme is downloadable input).
 pub const MAX_THEME_BYTES: usize = 256 * 1024;
@@ -35,19 +21,6 @@ pub const MAX_THEME_BYTES: usize = 256 * 1024;
 pub const MAX_RULES: usize = 2048;
 /// The most declarations of one rule (and of the `:root` block).
 pub const MAX_DECLARATIONS: usize = 64;
-
-/// The words a part-rule value may use besides tokens, lengths, colours and numbers.
-const KEYWORDS: [&str; 9] = [
-    "none",
-    "solid",
-    "transparent",
-    "bold",
-    "normal",
-    "underline",
-    "line-through",
-    "inherit",
-    "currentcolor",
-];
 
 /// The prefix of a token custom property.
 const TOKEN_PREFIX: &str = "--fs-";
@@ -151,9 +124,9 @@ pub fn read_theme_css(look: &str, css: &str) -> Result<ThemeRead, SceneRefusal> 
         } else if let Some(class) = part_class(&selector) {
             let mut kept = Vec::new();
             for (property, value) in block {
-                let why = if !ALLOWED_PROPERTIES.contains(&property.as_str()) {
+                let why = if !allowed_kinds(&property).is_some() {
                     Some(LeftOutWhy::PropertyNotInSubset)
-                } else if !value_in_subset(&value) {
+                } else if !value_in_subset(&property, &value) {
                     Some(LeftOutWhy::ValueNotInSubset)
                 } else {
                     None
@@ -203,32 +176,6 @@ fn too_big(field: &str, value: usize, ceiling: usize) -> SceneRefusal {
         .with_text("field", field)
         .with_number("value", value as u64)
         .with_number("ceiling", ceiling as u64)
-}
-
-/// Is the value made only of `var(--fs-<token>)`, colours (`#rgb`..`#rrggbbaa`), lengths in pixels, numbers and the keywords?
-fn value_in_subset(value: &str) -> bool {
-    !value.is_empty()
-        && value.split_whitespace().all(|word| {
-            word_is_token(word)
-                || KEYWORDS.contains(&word)
-                || word.strip_suffix("px").is_some_and(is_number)
-                || is_number(word)
-                || word.strip_prefix('#').is_some_and(|hex| {
-                    matches!(hex.len(), 3 | 4 | 6 | 8) && hex.bytes().all(|b| b.is_ascii_hexdigit())
-                })
-        })
-}
-
-fn is_number(text: &str) -> bool {
-    !text.is_empty()
-        && text.bytes().all(|b| b.is_ascii_digit() || b == b'.')
-        && text.bytes().filter(|b| *b == b'.').count() <= 1
-}
-
-fn word_is_token(word: &str) -> bool {
-    word.strip_prefix("var(--fs-")
-        .and_then(|w| w.strip_suffix(')'))
-        .is_some_and(|w| ThemeToken::parse(w).is_ok())
 }
 
 /// The class of a selector that is exactly one `.fs-<block>-<part>` class.

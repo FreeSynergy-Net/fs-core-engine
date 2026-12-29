@@ -130,3 +130,19 @@ fn a_theme_over_the_ceilings_is_refused_as_bounds_bad() {
         SceneCode::BoundsBad
     );
 }
+
+#[test]
+fn a_value_of_the_wrong_kind_for_its_property_is_listed() {
+    let css = format!(
+        "{}.fs-a-b {{ color: bold; padding: #fff; background: var(--fs-space); opacity: 4px; border: 1px solid var(--fs-line) }}\n",
+        root(None)
+    );
+    let read = read_theme_css("night", &css).expect("a theme");
+    assert_eq!(read.rules[0].declarations.len(), 1);
+    assert_eq!(read.left_out.len(), 4);
+    assert!(
+        read.left_out
+            .iter()
+            .all(|l| l.why == LeftOutWhy::ValueNotInSubset)
+    );
+}

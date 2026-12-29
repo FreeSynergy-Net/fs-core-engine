@@ -144,7 +144,7 @@ fn a_value_outside_the_range_of_its_token_is_refused() {
     ])
     .expect("inside the ranges");
     assert_eq!(
-        set.get(SceneToken::LightPitch).map(|v| v.text()),
+        set.get(SceneToken::LightPitch).map(TokenValue::text),
         Some("-90deg".to_owned())
     );
 }

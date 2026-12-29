@@ -13,6 +13,10 @@ use crate::refusal::{SceneCode, SceneRefusal, refuse};
 use crate::token_value::{NUMBER_MAX, TokenValue};
 use crate::tokens::TokenKind;
 
+/// The general largest number of a scene token in thousandths (`NUMBER_MAX` units).
+const GENERAL_MAX: i32 = 1_000_000;
+const _: () = assert!(NUMBER_MAX as i64 * 1000 == GENERAL_MAX as i64);
+
 /// The name of one scene token. New ones are added at the end of [`SceneToken::ALL`]; the type is non-exhaustive.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[non_exhaustive]
@@ -112,7 +116,7 @@ impl SceneToken {
     pub const fn range(self) -> Option<(i32, i32)> {
         match self {
             Self::LightIntensity | Self::CameraDistance | Self::FogDensity => {
-                Some((0, NUMBER_MAX as i32 * 1000))
+                Some((0, GENERAL_MAX))
             }
             Self::MaterialRoughness | Self::MaterialMetallic => Some((0, 1000)),
             Self::LightYaw => Some((0, 360_000)),

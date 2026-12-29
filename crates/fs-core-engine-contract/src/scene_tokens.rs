@@ -10,7 +10,7 @@
 use std::collections::BTreeMap;
 
 use crate::refusal::{SceneCode, SceneRefusal, refuse};
-use crate::token_value::TokenValue;
+use crate::token_value::{NUMBER_MAX, TokenValue};
 use crate::tokens::TokenKind;
 
 /// The name of one scene token. New ones are added at the end of [`SceneToken::ALL`]; the type is non-exhaustive.
@@ -106,6 +106,27 @@ impl SceneToken {
         }
     }
 
+    /// The range of the token in thousandths (smallest, largest), for a number or an angle; `None` for a colour and a word. A value
+    /// outside it is `token-value-bad`: a roughness above 1 or a camera that sees 400 degrees has no look to draw.
+    #[must_use]
+    pub const fn range(self) -> Option<(i32, i32)> {
+        match self {
+            Self::LightIntensity | Self::CameraDistance | Self::FogDensity => {
+                Some((0, NUMBER_MAX as i32 * 1000))
+            }
+            Self::MaterialRoughness | Self::MaterialMetallic => Some((0, 1000)),
+            Self::LightYaw => Some((0, 360_000)),
+            Self::LightPitch => Some((-90_000, 90_000)),
+            Self::CameraFov => Some((1000, 179_000)),
+            Self::Background
+            | Self::Ambient
+            | Self::LightColour
+            | Self::FogColour
+            | Self::MaterialBase
+            | Self::PostEffect => None,
+        }
+    }
+
     /// The scene token of a word.
     ///
     /// # Errors
@@ -128,7 +149,8 @@ impl SceneTokenSet {
     /// The set of the pairs `(word, text)`, the word without the prefix `--fs-scene-`.
     ///
     /// # Errors
-    /// `token-unknown` for a word that is no scene token or is given twice, `token-value-bad` for a value not of its kind.
+    /// `token-unknown` for a word that is no scene token, `token-duplicate` for a word given twice, `token-value-bad` for a value not of its
+    /// kind or outside the [`SceneToken::range`] of its token.
     pub fn from_pairs<'a>(
         pairs: impl IntoIterator<Item = (&'a str, &'a str)>,
     ) -> Result<Self, SceneRefusal> {
@@ -136,8 +158,13 @@ impl SceneTokenSet {
         for (word, text) in pairs {
             let token = SceneToken::parse(word)?;
             let value = TokenValue::parse_kind(token.kind(), word, text)?;
+            if let (Some((low, high)), Some(amount)) = (token.range(), value.amount())
+                && !(low..=high).contains(&amount)
+            {
+                return Err(refuse(SceneCode::TokenValueBad).with_text("token", word));
+            }
             if values.insert(token, value).is_some() {
-                return Err(refuse(SceneCode::TokenUnknown).with_text("token", word));
+                return Err(refuse(SceneCode::TokenDuplicate).with_text("token", word));
             }
         }
         Ok(Self { values })

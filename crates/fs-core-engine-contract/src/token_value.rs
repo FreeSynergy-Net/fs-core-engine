@@ -17,8 +17,8 @@ pub enum TokenValue {
     Length(u16),
     /// A number in thousandths.
     Number(u32),
-    /// An angle in thousandths of a degree.
-    Angle(u32),
+    /// An angle in thousandths of a degree (signed: a light may point below the horizon).
+    Angle(i32),
     /// A post effect of a scene.
     Word(PostEffect),
 }
@@ -99,7 +99,13 @@ impl TokenValue {
                 .ok_or_else(bad),
             TokenKind::Angle => text
                 .strip_suffix("deg")
-                .and_then(|digits| thousandths(digits, 360))
+                .and_then(|digits| {
+                    let (negative, magnitude) = digits
+                        .strip_prefix('-')
+                        .map_or((false, digits), |rest| (true, rest));
+                    let n = i32::try_from(thousandths(magnitude, 360)?).ok()?;
+                    Some(if negative { -n } else { n })
+                })
                 .map(Self::Angle)
                 .ok_or_else(bad),
             TokenKind::Word => PostEffect::ALL
@@ -107,6 +113,16 @@ impl TokenValue {
                 .find(|e| e.word() == text)
                 .map(Self::Word)
                 .ok_or_else(bad),
+        }
+    }
+
+    /// The amount of a number or an angle in thousandths (`None` for a colour, a length and a word).
+    #[must_use]
+    pub fn amount(self) -> Option<i32> {
+        match self {
+            Self::Number(n) => i32::try_from(n).ok(),
+            Self::Angle(n) => Some(n),
+            _ => None,
         }
     }
 
@@ -118,7 +134,8 @@ impl TokenValue {
             Self::Colour([r, g, b, a]) => format!("#{r:02x}{g:02x}{b:02x}{a:02x}"),
             Self::Length(px) => format!("{px}px"),
             Self::Number(n) => decimal(n),
-            Self::Angle(n) => format!("{}deg", decimal(n)),
+            Self::Angle(n) if n < 0 => format!("-{}deg", decimal(n.unsigned_abs())),
+            Self::Angle(n) => format!("{}deg", decimal(n.unsigned_abs())),
             Self::Word(effect) => effect.word().to_owned(),
         }
     }

@@ -83,7 +83,7 @@ fn a_theme_with_an_unknown_token_is_refused_whole() {
 #[test]
 fn a_token_given_twice_is_refused() {
     let refused = TokenSet::from_pairs([("page", "#ffffff"), ("page", "#000000")]).unwrap_err();
-    assert_eq!(refused.code(), SceneCode::TokenUnknown);
+    assert_eq!(refused.code(), SceneCode::TokenDuplicate);
 }
 
 #[test]

@@ -50,6 +50,8 @@ pub enum SceneCode {
     CapabilityValueBad,
     /// `{token}`: a theme names a token that does not exist.
     TokenUnknown,
+    /// `{token}`: a theme names a token twice (a theme says each token once).
+    TokenDuplicate,
     /// `{token}`: the value of a token is not of the kind of the token (a colour is `#rrggbb` or `#rrggbbaa`, a length is `<n>px`).
     TokenValueBad,
     /// `{width, height}`: the engine cannot draw at this size.
@@ -85,6 +87,7 @@ impl ErrorCode for SceneCode {
         Self::CapabilityUnknown,
         Self::CapabilityValueBad,
         Self::TokenUnknown,
+        Self::TokenDuplicate,
         Self::TokenValueBad,
         Self::SizeUnsupported,
         Self::EngineFailed,
@@ -112,6 +115,7 @@ impl ErrorCode for SceneCode {
             Self::CapabilityUnknown => "capability-unknown",
             Self::CapabilityValueBad => "capability-value-bad",
             Self::TokenUnknown => "token-unknown",
+            Self::TokenDuplicate => "token-duplicate",
             Self::TokenValueBad => "token-value-bad",
             Self::SizeUnsupported => "size-unsupported",
             Self::EngineFailed => "engine-failed",

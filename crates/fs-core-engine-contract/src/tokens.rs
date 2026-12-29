@@ -151,7 +151,7 @@ impl TokenSet {
     ///
     /// # Errors
     /// `token-unknown` for a word that is no token (the theme is refused whole), `token-value-bad` for a value not of its kind; a word
-    /// given twice is `token-unknown` too (a theme says each token once).
+    /// given twice is `token-duplicate` (a theme says each token once).
     pub fn from_pairs<'a>(
         pairs: impl IntoIterator<Item = (&'a str, &'a str)>,
     ) -> Result<Self, SceneRefusal> {
@@ -160,7 +160,7 @@ impl TokenSet {
             let token = Token::parse(word)?;
             let value = TokenValue::parse(token, text)?;
             if values.insert(token, value).is_some() {
-                return Err(refuse(SceneCode::TokenUnknown).with_text("token", word));
+                return Err(refuse(SceneCode::TokenDuplicate).with_text("token", word));
             }
         }
         Ok(Self { values })

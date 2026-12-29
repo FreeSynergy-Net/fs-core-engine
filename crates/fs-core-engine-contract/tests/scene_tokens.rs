@@ -45,6 +45,8 @@ fn numbers_angles_and_words_read_and_read_back() {
         (TokenKind::Angle, "45deg"),
         (TokenKind::Angle, "360deg"),
         (TokenKind::Angle, "12.25deg"),
+        (TokenKind::Angle, "-45deg"),
+        (TokenKind::Angle, "-360deg"),
         (TokenKind::Word, "bloom"),
         (TokenKind::Colour, "#102030"),
     ] {
@@ -70,6 +72,8 @@ fn a_value_of_the_wrong_kind_or_out_of_range_is_refused() {
         (TokenKind::Number, "."),
         (TokenKind::Number, "1deg"),
         (TokenKind::Angle, "361deg"),
+        (TokenKind::Angle, "-361deg"),
+        (TokenKind::Angle, "--5deg"),
         (TokenKind::Angle, "45"),
         (TokenKind::Angle, "deg"),
         (TokenKind::Word, "glow"),
@@ -111,6 +115,47 @@ fn a_scene_set_refuses_an_unknown_token_a_bad_value_and_a_token_twice() {
         SceneTokenSet::from_pairs([("background", "#000000"), ("background", "#ffffff")])
             .unwrap_err()
             .code(),
-        SceneCode::TokenUnknown
+        SceneCode::TokenDuplicate
     );
+}
+
+#[test]
+fn a_value_outside_the_range_of_its_token_is_refused() {
+    let bad = |word: &str, text: &str| {
+        SceneTokenSet::from_pairs([(word, text)])
+            .expect_err("outside the range")
+            .code()
+    };
+    for (word, text) in [
+        ("material-roughness", "1.5"),
+        ("material-metallic", "2"),
+        ("camera-fov", "0deg"),
+        ("camera-fov", "180deg"),
+        ("light-pitch", "91deg"),
+        ("light-pitch", "-91deg"),
+        ("light-yaw", "-1deg"),
+    ] {
+        assert_eq!(bad(word, text), SceneCode::TokenValueBad, "{word} {text}");
+    }
+    let set = SceneTokenSet::from_pairs([
+        ("material-roughness", "1"),
+        ("camera-fov", "179deg"),
+        ("light-pitch", "-90deg"),
+    ])
+    .expect("inside the ranges");
+    assert_eq!(
+        set.get(SceneToken::LightPitch).map(|v| v.text()),
+        Some("-90deg".to_owned())
+    );
+}
+
+#[test]
+fn every_range_is_inside_the_kind_of_its_token() {
+    for token in SceneToken::ALL {
+        match (token.kind(), token.range()) {
+            (TokenKind::Number | TokenKind::Angle, Some((low, high))) => assert!(low < high),
+            (TokenKind::Colour | TokenKind::Word, None) => {}
+            (kind, range) => panic!("{} {kind:?} {range:?}", token.word()),
+        }
+    }
 }

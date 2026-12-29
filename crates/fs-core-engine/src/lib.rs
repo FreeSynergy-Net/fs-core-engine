@@ -30,6 +30,7 @@ mod token_value;
 mod tokens;
 mod trusted;
 mod window;
+mod window_size;
 
 pub use draw::{
     DrawStep, DrawTarget, EngineCapabilities, EngineDraw, Frame, FrameFormat, MaxSize, draw_order,
@@ -55,3 +56,4 @@ pub use token_value::{NUMBER_MAX, PostEffect, TokenValue};
 pub use tokens::{LENGTH_MAX_PX, Token, TokenKind, TokenSet};
 pub use trusted::{AiMark, ConnectionAudience, FrameFace, PromptFace, PromptKind, TrustedLayer};
 pub use window::{Presenting, WINDOW_SIDE_MAX, WINDOW_SIDE_MIN, WindowHost, WindowSpec};
+pub use window_size::{CELLS_SIDE_MAX, CELLS_SIDE_MIN, Extent, ResizeLatest, SizeUnit, Taken};

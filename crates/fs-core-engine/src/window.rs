@@ -10,6 +10,7 @@ use crate::draw::DrawTarget;
 use crate::names::DisplayText;
 use crate::refusal::{SceneCode, SceneRefusal, refuse};
 use crate::route::RawInput;
+use crate::window_size::Extent;
 
 /// The smallest side of a window, in logical pixels.
 pub const WINDOW_SIDE_MIN: u32 = 64;
@@ -104,4 +105,12 @@ pub trait WindowHost: 'static {
 
     /// One input for the window of `target` (positions are inside that window). True when the picture may have changed.
     fn input(&mut self, target: DrawTarget, raw: RawInput) -> bool;
+
+    /// The window of `target` has a new size (after a resize; never a scene event: a client program does not see it, it only gets the
+    /// compositor's new layout). The extent is in the unit of the engine and already clamped. True when the picture may have changed. A host
+    /// that lays out nothing again keeps its scene (the default).
+    fn resized(&mut self, target: DrawTarget, extent: Extent) -> bool {
+        let _ = (target, extent);
+        false
+    }
 }

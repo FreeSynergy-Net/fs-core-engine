@@ -272,8 +272,9 @@ impl HostText {
         if edited.base != self.revision || edited.step != self.next_step {
             return Err(EditRefusal::StaleBase);
         }
+        let next = self.next_step.checked_add(1).ok_or(EditRefusal::StaleBase)?;
         self.text = applied(&self.text, self.max_bytes, edited)?;
-        self.next_step += 1;
+        self.next_step = next;
         Ok(())
     }
 

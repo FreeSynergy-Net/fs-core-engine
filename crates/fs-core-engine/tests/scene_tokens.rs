@@ -3,9 +3,7 @@
 //!
 //! Pattern: Table of cases.
 
-use fs_core_engine::{
-    PostEffect, SceneCode, SceneToken, SceneTokenSet, TokenKind, TokenValue,
-};
+use fs_core_engine::{PostEffect, SceneCode, SceneToken, SceneTokenSet, TokenKind, TokenValue};
 
 #[test]
 fn every_scene_token_has_its_own_word_and_parses_back() {

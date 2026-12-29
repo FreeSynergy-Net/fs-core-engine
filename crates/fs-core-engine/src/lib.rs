@@ -17,6 +17,7 @@
 #![warn(clippy::pedantic)]
 
 mod draw;
+mod edit;
 mod event;
 mod geometry;
 mod names;
@@ -34,6 +35,10 @@ mod window_size;
 
 pub use draw::{
     DrawStep, DrawTarget, EngineCapabilities, EngineDraw, Frame, FrameFormat, MaxSize, draw_order,
+};
+pub use edit::{
+    ByteRange, EditQueue, EditRefusal, Edited, INSERT_MAX_BYTES, MAX_BYTES_SLOT, Revision, SetText,
+    TEXT_MAX_BYTES_CEILING, TextChange, apply_edited, max_bytes_of,
 };
 pub use event::{Gesture, Point, SceneEvent, TrustedEvent};
 pub use geometry::{EXTENT_CODE_CEILING, Geometry, POSITION_CODE_CEILING};

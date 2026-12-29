@@ -186,3 +186,23 @@ fn the_repeat_marker_of_a_key_reaches_the_node_unchanged() {
         );
     }
 }
+
+#[test]
+fn an_edited_text_is_grabbed_by_an_open_prompt_like_typed_text() {
+    let mut scene = client_scene();
+    scene.trusted = trusted_with_prompt(PromptKind::Vault);
+    let edited = Gesture::Edited(fs_core_engine::Edited {
+        base: fs_core_engine::Revision::first(),
+        change: fs_core_engine::TextChange::new(fs_core_engine::ByteRange::at(0), "x").unwrap(),
+        cursor: 1,
+        selection: None,
+    });
+    let routed = route_input(
+        &scene,
+        RawInput {
+            position: None,
+            gesture: edited.clone(),
+        },
+    );
+    assert_eq!(routed, trusted_event(TrustedNodeId::PROMPT, edited));
+}

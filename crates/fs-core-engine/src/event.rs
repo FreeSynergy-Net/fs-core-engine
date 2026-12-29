@@ -5,6 +5,7 @@
 //!
 //! Written with AI help (Claude Sonnet 5.5).
 
+use crate::edit::Edited;
 use crate::names::{DisplayText, KeyName};
 use crate::node::{NodeId, TrustedNodeId};
 
@@ -43,6 +44,8 @@ pub enum Gesture {
     },
     /// Text was typed.
     TextInput(DisplayText),
+    /// The text of an editable node changed (the engine keeps the editing, the host keeps the text; see [`Edited`]).
+    Edited(Edited),
     /// The node got the focus.
     FocusIn,
     /// The node lost the focus.

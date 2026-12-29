@@ -10,6 +10,7 @@
 use std::collections::BTreeMap;
 
 use crate::refusal::{SceneCode, SceneRefusal, refuse};
+use crate::token_value::TokenValue;
 
 /// The largest length of a token, in pixels.
 pub const LENGTH_MAX_PX: u16 = 1024;
@@ -22,6 +23,12 @@ pub enum TokenKind {
     Colour,
     /// A length in whole pixels, at most [`LENGTH_MAX_PX`].
     Length,
+    /// A plain number (a scene's light, fog, roughness): non-negative, three decimals.
+    Number,
+    /// An angle in degrees, 0 to 360, three decimals.
+    Angle,
+    /// One word of a closed list (the post effect of a scene).
+    Word,
 }
 
 /// The name of one token. New tokens are added at the end of [`Token::ALL`]; the type is non-exhaustive, so adding one is not breaking.
@@ -130,61 +137,6 @@ impl Token {
             .into_iter()
             .find(|t| t.word() == word)
             .ok_or_else(|| refuse(SceneCode::TokenUnknown).with_text("token", word))
-    }
-}
-
-/// One value of a token.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-#[non_exhaustive]
-pub enum TokenValue {
-    /// A colour (red, green, blue, alpha).
-    Colour([u8; 4]),
-    /// A length in whole pixels.
-    Length(u16),
-}
-
-impl TokenValue {
-    /// The value of the text `text` for a token of `kind`: a colour is `#rrggbb` or `#rrggbbaa`, a length is `<n>px` with `n` at most
-    /// [`LENGTH_MAX_PX`].
-    ///
-    /// # Errors
-    /// `token-value-bad` (with `token`, the word given by the caller) when the text is not of that kind.
-    pub fn parse(token: Token, text: &str) -> Result<Self, SceneRefusal> {
-        let bad = || refuse(SceneCode::TokenValueBad).with_text("token", token.word());
-        match token.kind() {
-            TokenKind::Colour => {
-                let hex = text.strip_prefix('#').ok_or_else(bad)?;
-                if !(hex.len() == 6 || hex.len() == 8)
-                    || !hex.bytes().all(|b| b.is_ascii_hexdigit())
-                {
-                    return Err(bad());
-                }
-                let byte = |at: usize| u8::from_str_radix(&hex[at..at + 2], 16).map_err(|_| bad());
-                let alpha = if hex.len() == 8 { byte(6)? } else { 255 };
-                Ok(Self::Colour([byte(0)?, byte(2)?, byte(4)?, alpha]))
-            }
-            TokenKind::Length => {
-                let digits = text.strip_suffix("px").ok_or_else(bad)?;
-                if digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()) {
-                    return Err(bad());
-                }
-                let px: u16 = digits.parse().map_err(|_| bad())?;
-                if px > LENGTH_MAX_PX {
-                    return Err(bad());
-                }
-                Ok(Self::Length(px))
-            }
-        }
-    }
-
-    /// The text of the value, as [`TokenValue::parse`] reads it.
-    #[must_use]
-    pub fn text(self) -> String {
-        match self {
-            Self::Colour([r, g, b, 255]) => format!("#{r:02x}{g:02x}{b:02x}"),
-            Self::Colour([r, g, b, a]) => format!("#{r:02x}{g:02x}{b:02x}{a:02x}"),
-            Self::Length(px) => format!("{px}px"),
-        }
     }
 }
 

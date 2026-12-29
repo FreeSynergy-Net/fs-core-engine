@@ -25,6 +25,8 @@ mod profile;
 mod refusal;
 mod route;
 mod scene;
+mod scene_tokens;
+mod token_value;
 mod tokens;
 mod trusted;
 mod window;
@@ -48,6 +50,8 @@ pub use scene::{
     CheckedScene, DEPTH_CODE_CEILING, NODES_CODE_CEILING, Scene, SceneBounds, TRUSTED_BLOCK_PREFIX,
     WIDTH_CODE_CEILING,
 };
-pub use tokens::{LENGTH_MAX_PX, Token, TokenKind, TokenSet, TokenValue};
+pub use scene_tokens::{SceneToken, SceneTokenSet};
+pub use token_value::{NUMBER_MAX, PostEffect, TokenValue};
+pub use tokens::{LENGTH_MAX_PX, Token, TokenKind, TokenSet};
 pub use trusted::{AiMark, ConnectionAudience, FrameFace, PromptFace, PromptKind, TrustedLayer};
 pub use window::{Presenting, WINDOW_SIDE_MAX, WINDOW_SIDE_MIN, WindowHost, WindowSpec};

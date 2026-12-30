@@ -9,12 +9,14 @@ mod common;
 use common::{node, scene, trusted_with_prompt};
 use fs_core_engine::{Cursor, Point, PromptKind, cursor_at};
 
-const SHAPES: [Cursor; 5] = [
+const SHAPES: [Cursor; 7] = [
     Cursor::Default,
     Cursor::Pointer,
     Cursor::Text,
     Cursor::ResizeHorizontal,
     Cursor::ResizeVertical,
+    Cursor::Grab,
+    Cursor::Grabbing,
 ];
 
 #[test]

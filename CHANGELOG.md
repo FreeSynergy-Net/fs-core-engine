@@ -4,6 +4,8 @@ Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
 
+- **Added (cursor words `Grab` and `Grabbing`; breaking once: `Cursor` is now `#[non_exhaustive]`, so a match needs a wildcard arm and later words are additions).** `Grab` over something that can be picked up (a draggable column head), `Grabbing` while it is dragged; an engine without such a shape shows the arrow. Row: `tests/cursor_guard.rs` runs the guard over all seven words. Written with AI help (Claude Sonnet 5.5).
+
 - **Added (shared engine): `impl EngineDraw for Arc<E>`** (also `Arc<dyn EngineDraw>`): every method is forwarded by name, the provided `fit_width` included, so a host needs no wrapper that could miss a method added later. Rows in `tests/shared_engine.rs`. Written with AI help (Claude Sonnet 5.5).
 
 - **Added (pointer shape over the trusted regions): `cursor_at(scene, point, wanted) -> Cursor`**, a pure function next to `route_input`: over the prompt, the safe zone and the frame it answers the default arrow whatever the client asked. Rows in `tests/cursor_guard.rs`. Written with AI help (Claude Sonnet 5.5).

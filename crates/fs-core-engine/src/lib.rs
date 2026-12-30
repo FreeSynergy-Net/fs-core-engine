@@ -18,6 +18,7 @@
 
 mod draw;
 mod edit;
+mod edit_host;
 mod event;
 mod geometry;
 mod names;
@@ -37,9 +38,10 @@ pub use draw::{
     DrawStep, DrawTarget, EngineCapabilities, EngineDraw, Frame, FrameFormat, MaxSize, draw_order,
 };
 pub use edit::{
-    ByteRange, EditQueue, EditRefusal, Edited, HostText, INSERT_MAX_BYTES, MAX_BYTES_SLOT,
-    Revision, SetText, TEXT_MAX_BYTES_CEILING, TextChange, max_bytes_of,
+    ByteRange, EditRefusal, Edited, INSERT_MAX_BYTES, MAX_BYTES_SLOT, Revision, SetText,
+    TEXT_MAX_BYTES_CEILING, TextChange, max_bytes_of,
 };
+pub use edit_host::{EditQueue, HostText};
 pub use event::{Gesture, Point, SceneEvent, TrustedEvent};
 pub use geometry::{EXTENT_CODE_CEILING, Geometry, POSITION_CODE_CEILING};
 pub use names::{

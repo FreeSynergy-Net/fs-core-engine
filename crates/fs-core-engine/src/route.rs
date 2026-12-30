@@ -15,6 +15,7 @@
 //!
 //! Written with AI help (Claude Sonnet 5.5).
 
+use crate::cursor::Cursor;
 use crate::event::{Gesture, Point, SceneEvent, TrustedEvent};
 use crate::geometry::Geometry;
 use crate::node::{StateFlag, TrustedNodeId};
@@ -101,4 +102,26 @@ pub fn route_input(scene: &Scene, input: RawInput) -> Routed {
             gesture,
         })
     })
+}
+
+/// The pointer shape to show at `point` when the client asked for `wanted`: over the prompt, the safe zone and the frame (the trusted
+/// regions, the same ones `route_input` picks first) it is always the default arrow, whatever the client asked; elsewhere it is `wanted`.
+/// A client can never dress a trusted surface as something else with a pointer shape.
+#[must_use]
+pub fn cursor_at(scene: &Scene, point: Point, wanted: Cursor) -> Cursor {
+    let trusted = &scene.trusted;
+    let over_trusted = trusted
+        .prompt()
+        .is_some_and(|prompt| contains(prompt.geometry, point))
+        || trusted
+            .safe_zone()
+            .is_some_and(|zone| contains(zone, point))
+        || trusted
+            .frame()
+            .is_some_and(|frame| contains(frame.geometry, point));
+    if over_trusted {
+        Cursor::Default
+    } else {
+        wanted
+    }
 }

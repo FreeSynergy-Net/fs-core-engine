@@ -2,9 +2,14 @@
 
 Version = tag; all crates of the workspace carry the same version.
 
+## Unreleased
+
+- **Added (pointer shape over the trusted regions): `cursor_at(scene, point, wanted) -> Cursor`**, a pure function next to `route_input`: over the prompt, the safe zone and the frame it answers the default arrow whatever the client asked. Rows in `tests/cursor_guard.rs`. Written with AI help (Claude Sonnet 5.5).
+
 ## 0.2.0
 
 Released 30.12.2026. Version 0.1.0 was never released (the repo has no tag before this one). Written with AI help (Claude Sonnet 5.5). Breaking for every engine family and every exhaustive match on `Gesture` (see the live editing entry); the added `fit_width` is a provided method.
+
 
 - **Added (grid best fit): `EngineDraw::fit_width(target, node, column) -> Option<u32>`**, a provided method (default `None`, so no engine breaks): the width in logical pixels of the widest cell of a grid column as the engine drew it; `None` when it cannot measure or the target, node or column does not exist. Row: an engine that does not measure answers `None`.
 

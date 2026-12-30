@@ -55,7 +55,7 @@ pub use node::{
 };
 pub use profile::{Capability, EngineProfile, Shown};
 pub use refusal::{EngineFailure, SceneCode, SceneRefusal, engine_failed, refuse};
-pub use route::{RawInput, Routed, route_input};
+pub use route::{RawInput, Routed, cursor_at, route_input};
 pub use scene::{
     CheckedScene, DEPTH_CODE_CEILING, NODES_CODE_CEILING, Scene, SceneBounds, TRUSTED_BLOCK_PREFIX,
     WIDTH_CODE_CEILING,

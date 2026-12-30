@@ -7,6 +7,7 @@
 
 use std::sync::Arc;
 
+use crate::clip::ClipText;
 use crate::cursor::Cursor;
 use crate::draw::{DrawTarget, EngineCapabilities, EngineDraw, Frame};
 use crate::edit::SetText;
@@ -48,6 +49,10 @@ impl<E: EngineDraw + ?Sized> EngineDraw for Arc<E> {
 
     fn set_cursor(&self, target: DrawTarget, cursor: Cursor) {
         (**self).set_cursor(target, cursor);
+    }
+
+    fn set_clipboard(&self, target: DrawTarget, text: ClipText) -> Result<(), SceneRefusal> {
+        (**self).set_clipboard(target, text)
     }
 
     fn fit_width(&self, target: DrawTarget, node: NodeId, column: u32) -> Option<u32> {

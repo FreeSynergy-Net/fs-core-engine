@@ -63,6 +63,10 @@ pub enum SceneCode {
     /// The connection named a draw target that is not one of its own (opened by another connection or never opened). Answered by the
     /// engine host to `draw`; the event paths answer an empty list instead, so nothing leaks about other windows.
     TargetNotYours,
+    /// The engine has no clipboard (the default of the port method): nothing was copied.
+    ClipboardUnsupported,
+    /// `{what}`: a copied text has a NUL character (`nul`) or is above its ceiling (`too-long`).
+    ClipTextBad,
 }
 
 impl ErrorCode for SceneCode {
@@ -92,6 +96,8 @@ impl ErrorCode for SceneCode {
         Self::SizeUnsupported,
         Self::EngineFailed,
         Self::TargetNotYours,
+        Self::ClipboardUnsupported,
+        Self::ClipTextBad,
     ];
 
     fn as_str(self) -> &'static str {
@@ -120,6 +126,8 @@ impl ErrorCode for SceneCode {
             Self::SizeUnsupported => "size-unsupported",
             Self::EngineFailed => "engine-failed",
             Self::TargetNotYours => "target-not-yours",
+            Self::ClipboardUnsupported => "clipboard-unsupported",
+            Self::ClipTextBad => "clip-text-bad",
         }
     }
 }

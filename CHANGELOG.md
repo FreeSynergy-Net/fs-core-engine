@@ -2,6 +2,10 @@
 
 Version = tag; all crates of the workspace carry the same version.
 
+## Unreleased
+
+- **Added (grid copy; additive): `EngineDraw::set_clipboard(target, ClipText)`**, a provided method whose default refuses with the new code `clipboard-unsupported`; the compositor calls it on a person's press, nothing a client sent reaches it. `ClipText` is a checked value (UTF-8, no NUL, at most `CLIP_TEXT_MAX_BYTES` = 1 MiB; else `clip-text-bad`), its debug print names the length only. No read and no paste in this cut. The kit fake records the copies (`FakeEngineDraw::copied`); the shared engine impl forwards it. Rows: `tests/clip_text.rs`, `tests/order.rs`, kit `tests/clipboard.rs`, `tests/shared_engine.rs`. Written with AI help (Claude Sonnet 5.5).
+
 ## 0.2.0
 
 Released 30.12.2026. Version 0.1.0 was never released (the repo has no tag before this one). Written with AI help (Claude Sonnet 5.5). Breaking for every engine family and every exhaustive match on `Gesture` (see the live editing entry); the added `fit_width` is a provided method.

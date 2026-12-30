@@ -8,7 +8,7 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
 use fs_core_engine::{
-    CheckedScene, ConnectionAudience, Cursor, DrawTarget, EngineCapabilities, EngineDraw,
+    CheckedScene, ClipText, ConnectionAudience, Cursor, DrawTarget, EngineCapabilities, EngineDraw,
     EngineFailure, Frame, FrameFormat, MaxSize, NodeId, RawInput, Routed, Scene, SceneCode,
     SceneEvent, SceneRefusal, SetText, TEXT_MAX_BYTES_CEILING, TrustedEvent, engine_failed, refuse,
     route_input,
@@ -26,6 +26,7 @@ pub struct FakeEngineDraw {
     refused: Arc<Mutex<Vec<SceneCode>>>,
     texts: Arc<Mutex<Vec<(DrawTarget, NodeId, SetText)>>>,
     cursors: Arc<Mutex<HashMap<DrawTarget, Cursor>>>,
+    copies: Arc<Mutex<Vec<(DrawTarget, ClipText)>>>,
     failing: Option<EngineFailure>,
 }
 
@@ -82,6 +83,15 @@ impl FakeEngineDraw {
     #[must_use]
     pub fn texts_set(&self) -> Vec<(DrawTarget, NodeId, SetText)> {
         self.texts.lock().expect("fake lock").clone()
+    }
+
+    /// The texts the compositor copied so far, in order (this fake has a clipboard).
+    ///
+    /// # Panics
+    /// When another thread panicked while holding the record.
+    #[must_use]
+    pub fn copied(&self) -> Vec<(DrawTarget, ClipText)> {
+        self.copies.lock().expect("fake lock").clone()
     }
 
     /// What an engine host does with a scene: `check_for(audience)` first (a refusal is recorded and returned), then `draw`.
@@ -207,6 +217,11 @@ impl EngineDraw for FakeEngineDraw {
             .lock()
             .expect("fake lock")
             .insert(target, cursor);
+    }
+
+    fn set_clipboard(&self, target: DrawTarget, text: ClipText) -> Result<(), SceneRefusal> {
+        self.copies.lock().expect("fake lock").push((target, text));
+        Ok(())
     }
 
     fn forget(&self, target: DrawTarget) {

@@ -10,8 +10,8 @@ use std::sync::{Arc, Mutex};
 
 use common::{node, scene};
 use fs_core_engine::{
-    CheckedScene, ConnectionAudience, Cursor, DrawTarget, EngineCapabilities, EngineDraw, Frame,
-    FrameFormat, MaxSize, NodeId, Revision, SceneEvent, SceneRefusal, SetText, TrustedEvent,
+    CheckedScene, ClipText, ConnectionAudience, Cursor, DrawTarget, EngineCapabilities, EngineDraw,
+    Frame, FrameFormat, MaxSize, NodeId, Revision, SceneEvent, SceneRefusal, SetText, TrustedEvent,
 };
 
 /// An engine that writes the name of every method it gets into a list; it measures, so `fit_width` is not the default.
@@ -70,6 +70,10 @@ impl EngineDraw for Noting {
     fn set_cursor(&self, _target: DrawTarget, _cursor: Cursor) {
         self.note("set_cursor");
     }
+    fn set_clipboard(&self, _target: DrawTarget, _text: ClipText) -> Result<(), SceneRefusal> {
+        self.note("set_clipboard");
+        Ok(())
+    }
     fn fit_width(&self, _target: DrawTarget, _node: NodeId, column: u32) -> Option<u32> {
         self.note("fit_width");
         Some(100 + column)
@@ -101,18 +105,20 @@ fn use_every_method(engine: &impl EngineDraw) {
         },
     );
     engine.set_cursor(target, Cursor::Text);
+    let _ = engine.set_clipboard(target, ClipText::new("x").unwrap());
     assert_eq!(engine.fit_width(target, NodeId::new(1), 4), Some(104));
     engine.forget(target);
 }
 
 /// Every method of `EngineDraw`: a method added to the trait is added here and to `use_every_method`.
-const ALL: [&str; 8] = [
+const ALL: [&str; 9] = [
     "capabilities",
     "draw",
     "deliver_client",
     "deliver_trusted",
     "set_text",
     "set_cursor",
+    "set_clipboard",
     "fit_width",
     "forget",
 ];

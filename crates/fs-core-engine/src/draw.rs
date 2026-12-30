@@ -8,6 +8,7 @@
 //!
 //! Written with AI help (Claude Sonnet 5.5).
 
+use crate::clip::ClipText;
 use crate::cursor::Cursor;
 use crate::edit::SetText;
 use crate::event::{SceneEvent, TrustedEvent};
@@ -186,6 +187,16 @@ pub trait EngineDraw {
     /// `Move` gestures it got; the window starts with `Cursor::Default`). An engine without a pointer ignores it. An unknown target is a
     /// no-op (no refusal, so the answer does not tell whether another window exists).
     fn set_cursor(&self, target: DrawTarget, cursor: Cursor);
+
+    /// The compositor, on a person's press (the copy of a grid cell), hands the engine a text for the clipboard of ONE target's window. An
+    /// engine without a clipboard keeps the default and refuses; the engine host never calls it for anything a client sent. Only the
+    /// copy direction exists: there is no read and no paste.
+    ///
+    /// # Errors
+    /// `clipboard-unsupported` for an engine without a clipboard (the default); an engine may refuse for a reason of its own.
+    fn set_clipboard(&self, _target: DrawTarget, _text: ClipText) -> Result<(), SceneRefusal> {
+        Err(refuse(SceneCode::ClipboardUnsupported))
+    }
 
     /// The width in logical pixels (padding and the separator of the column head included) of the widest cell of ONE column of the grid
     /// node `node`, as the engine drew it in the last scene of `target`; the host needs it for the best fit of a column, and only an engine

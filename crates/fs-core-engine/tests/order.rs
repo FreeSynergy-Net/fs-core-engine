@@ -148,3 +148,17 @@ fn an_engine_that_does_not_measure_answers_none_for_the_fit_width_of_any_column(
         );
     }
 }
+
+#[test]
+fn an_engine_without_a_clipboard_refuses_with_clipboard_unsupported() {
+    let engine = Recording {
+        steps: Mutex::new(Vec::new()),
+    };
+    let refused = engine
+        .set_clipboard(DrawTarget(1), fs_core_engine::ClipText::new("x").unwrap())
+        .unwrap_err();
+    assert_eq!(
+        refused.code(),
+        fs_core_engine::SceneCode::ClipboardUnsupported
+    );
+}

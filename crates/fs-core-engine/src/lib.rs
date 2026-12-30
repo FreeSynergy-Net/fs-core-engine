@@ -16,6 +16,7 @@
 #![deny(missing_docs)]
 #![warn(clippy::pedantic)]
 
+mod clip;
 mod cursor;
 mod draw;
 mod edit;
@@ -36,6 +37,7 @@ mod trusted;
 mod window;
 mod window_size;
 
+pub use clip::{CLIP_TEXT_MAX_BYTES, ClipText};
 pub use cursor::Cursor;
 pub use draw::{
     DrawStep, DrawTarget, EngineCapabilities, EngineDraw, Frame, FrameFormat, MaxSize, draw_order,

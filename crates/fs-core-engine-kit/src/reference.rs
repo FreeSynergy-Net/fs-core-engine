@@ -105,6 +105,19 @@ impl EngineDraw for ReferenceEngine {
         })
     }
 
+    fn set_text(
+        &self,
+        _target: DrawTarget,
+        _node: fs_core_engine::NodeId,
+        text: fs_core_engine::SetText,
+    ) -> Result<(), SceneRefusal> {
+        // the reference engine keeps no text: it only holds the ceiling of the contract
+        if text.text.len() > fs_core_engine::TEXT_MAX_BYTES_CEILING {
+            return Err(refuse(SceneCode::TextTooLong));
+        }
+        Ok(())
+    }
+
     fn deliver_client(&self, target: DrawTarget) -> Vec<SceneEvent> {
         self.queues
             .lock()

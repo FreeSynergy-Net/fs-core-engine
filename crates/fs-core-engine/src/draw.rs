@@ -8,6 +8,7 @@
 //!
 //! Written with AI help (Claude Sonnet 5.5).
 
+use crate::edit::SetText;
 use crate::event::{SceneEvent, TrustedEvent};
 use crate::geometry::Geometry;
 use crate::names::{BlockName, LookName};
@@ -167,6 +168,15 @@ pub trait EngineDraw {
         target: DrawTarget,
         audience: ConnectionAudience,
     ) -> Result<Vec<TrustedEvent>, SceneRefusal>;
+
+    /// The host sets the text of an editable node of ONE target (a whole new text with its revision, see [`SetText`]); the engine shows it,
+    /// moves the cursor to the one given and from then on reports edits against that revision. An unknown target or node is a no-op
+    /// (no refusal, so the answer does not tell whether another window or node exists).
+    ///
+    /// # Errors
+    /// `text-too-long` when the text is above `TEXT_MAX_BYTES_CEILING` (nothing is changed).
+    fn set_text(&self, target: DrawTarget, node: NodeId, text: SetText)
+    -> Result<(), SceneRefusal>;
 
     /// The engine drops the queues and the state of ONE target (the window is gone). Afterwards `deliver_client` and `deliver_trusted`
     /// answer an empty list for it, the same as for a target that never existed. Forgetting an unknown target is a no-op (no refusal,

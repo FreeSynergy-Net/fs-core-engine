@@ -9,8 +9,9 @@ use std::sync::{Arc, Mutex};
 
 use fs_core_engine::{
     CheckedScene, ConnectionAudience, DrawTarget, EngineCapabilities, EngineDraw, EngineFailure,
-    Frame, FrameFormat, MaxSize, RawInput, Routed, Scene, SceneCode, SceneEvent, SceneRefusal,
-    TrustedEvent, engine_failed, refuse, route_input,
+    Frame, FrameFormat, MaxSize, NodeId, RawInput, Routed, Scene, SceneCode, SceneEvent,
+    SceneRefusal, SetText, TEXT_MAX_BYTES_CEILING, TrustedEvent, engine_failed, refuse,
+    route_input,
 };
 
 /// The bytes of the fixed frame.
@@ -23,6 +24,7 @@ pub struct FakeEngineDraw {
     client: Arc<Mutex<HashMap<DrawTarget, Vec<SceneEvent>>>>,
     trusted: Arc<Mutex<HashMap<DrawTarget, Vec<TrustedEvent>>>>,
     refused: Arc<Mutex<Vec<SceneCode>>>,
+    texts: Arc<Mutex<Vec<(DrawTarget, NodeId, SetText)>>>,
     failing: Option<EngineFailure>,
 }
 
@@ -56,6 +58,15 @@ impl FakeEngineDraw {
     #[must_use]
     pub fn refused(&self) -> Vec<SceneCode> {
         self.refused.lock().expect("fake lock").clone()
+    }
+
+    /// The texts the host set so far, in order.
+    ///
+    /// # Panics
+    /// When another thread panicked while holding the record.
+    #[must_use]
+    pub fn texts_set(&self) -> Vec<(DrawTarget, NodeId, SetText)> {
+        self.texts.lock().expect("fake lock").clone()
     }
 
     /// What an engine host does with a scene: `check_for(audience)` first (a refusal is recorded and returned), then `draw`.
@@ -158,6 +169,22 @@ impl EngineDraw for FakeEngineDraw {
             .expect("fake lock")
             .remove(&target)
             .unwrap_or_default())
+    }
+
+    fn set_text(
+        &self,
+        target: DrawTarget,
+        node: NodeId,
+        text: SetText,
+    ) -> Result<(), SceneRefusal> {
+        if text.text.len() > TEXT_MAX_BYTES_CEILING {
+            return Err(refuse(SceneCode::TextTooLong));
+        }
+        self.texts
+            .lock()
+            .expect("fake lock")
+            .push((target, node, text));
+        Ok(())
     }
 
     fn forget(&self, target: DrawTarget) {

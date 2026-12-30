@@ -52,6 +52,14 @@ impl EngineDraw for Counting {
             bytes: vec![n],
         })
     }
+    fn set_text(
+        &self,
+        _t: DrawTarget,
+        _n: fs_core_engine::NodeId,
+        _text: fs_core_engine::SetText,
+    ) -> Result<(), SceneRefusal> {
+        Ok(())
+    }
     fn deliver_client(&self, _t: DrawTarget) -> Vec<SceneEvent> {
         Vec::new()
     }
@@ -104,6 +112,14 @@ impl EngineDraw for RootOnly {
         } else {
             self.0.draw(target, scene)
         }
+    }
+    fn set_text(
+        &self,
+        _t: DrawTarget,
+        _n: fs_core_engine::NodeId,
+        _text: fs_core_engine::SetText,
+    ) -> Result<(), SceneRefusal> {
+        Ok(())
     }
     fn deliver_client(&self, t: DrawTarget) -> Vec<SceneEvent> {
         self.0.deliver_client(t)
@@ -166,6 +182,14 @@ impl EngineDraw for SharedAcrossWindows {
             .bytes
             .push(self.closed.load(std::sync::atomic::Ordering::SeqCst));
         Ok(frame)
+    }
+    fn set_text(
+        &self,
+        _t: DrawTarget,
+        _n: fs_core_engine::NodeId,
+        _text: fs_core_engine::SetText,
+    ) -> Result<(), SceneRefusal> {
+        Ok(())
     }
     fn deliver_client(&self, t: DrawTarget) -> Vec<SceneEvent> {
         self.inner.deliver_client(t)

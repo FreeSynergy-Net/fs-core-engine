@@ -42,6 +42,14 @@ impl EngineDraw for Recording {
             bytes: Vec::new(),
         })
     }
+    fn set_text(
+        &self,
+        _target: DrawTarget,
+        _node: NodeId,
+        _text: fs_core_engine::SetText,
+    ) -> Result<(), SceneRefusal> {
+        Ok(())
+    }
     fn deliver_client(&self, _target: DrawTarget) -> Vec<SceneEvent> {
         Vec::new()
     }

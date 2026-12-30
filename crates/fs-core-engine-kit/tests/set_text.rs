@@ -38,3 +38,14 @@ fn a_text_over_the_ceiling_is_refused_and_not_recorded() {
     assert_eq!(refusal.code(), SceneCode::TextTooLong);
     assert_eq!(engine.texts_set(), []);
 }
+
+#[test]
+fn a_target_or_node_that_does_not_exist_answers_ok_on_the_reference_engine() {
+    // the answer must not tell whether another window or node exists: no refusal for an unknown target or node
+    let engine = fs_core_engine_kit::ReferenceEngine::drawing(&[]);
+    assert!(
+        engine
+            .set_text(DrawTarget(404), NodeId::new(404), text("x"))
+            .is_ok()
+    );
+}

@@ -29,6 +29,7 @@ mod refusal;
 mod route;
 mod scene;
 mod scene_tokens;
+mod shared;
 mod token_value;
 mod tokens;
 mod trusted;

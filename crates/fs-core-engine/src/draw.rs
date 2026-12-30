@@ -139,6 +139,9 @@ pub fn draw_order(scene: &Scene) -> Vec<DrawStep> {
 }
 
 /// The draw port of an engine.
+///
+/// A method added to this trait later (a provided one too) must also be forwarded in `shared.rs` (the impl for `Arc<E>`) and counted in the
+/// row `tests/shared_engine.rs`, or a shared engine would silently use the default instead of the engine's own answer.
 pub trait EngineDraw {
     /// What the engine can draw.
     fn capabilities(&self) -> EngineCapabilities;

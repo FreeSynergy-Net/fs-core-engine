@@ -105,6 +105,7 @@ fn use_every_method(engine: &impl EngineDraw) {
     engine.forget(target);
 }
 
+/// Every method of `EngineDraw`: a method added to the trait is added here and to `use_every_method`.
 const ALL: [&str; 8] = [
     "capabilities",
     "draw",

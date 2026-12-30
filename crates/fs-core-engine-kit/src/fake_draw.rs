@@ -8,9 +8,9 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
 use fs_core_engine::{
-    CheckedScene, ConnectionAudience, DrawTarget, EngineCapabilities, EngineDraw, EngineFailure,
-    Frame, FrameFormat, MaxSize, NodeId, RawInput, Routed, Scene, SceneCode, SceneEvent,
-    SceneRefusal, SetText, TEXT_MAX_BYTES_CEILING, TrustedEvent, engine_failed, refuse,
+    CheckedScene, ConnectionAudience, Cursor, DrawTarget, EngineCapabilities, EngineDraw,
+    EngineFailure, Frame, FrameFormat, MaxSize, NodeId, RawInput, Routed, Scene, SceneCode,
+    SceneEvent, SceneRefusal, SetText, TEXT_MAX_BYTES_CEILING, TrustedEvent, engine_failed, refuse,
     route_input,
 };
 
@@ -25,6 +25,7 @@ pub struct FakeEngineDraw {
     trusted: Arc<Mutex<HashMap<DrawTarget, Vec<TrustedEvent>>>>,
     refused: Arc<Mutex<Vec<SceneCode>>>,
     texts: Arc<Mutex<Vec<(DrawTarget, NodeId, SetText)>>>,
+    cursors: Arc<Mutex<HashMap<DrawTarget, Cursor>>>,
     failing: Option<EngineFailure>,
 }
 
@@ -58,6 +59,20 @@ impl FakeEngineDraw {
     #[must_use]
     pub fn refused(&self) -> Vec<SceneCode> {
         self.refused.lock().expect("fake lock").clone()
+    }
+
+    /// The cursor the host asked for last for `target` (`Cursor::Default` before any ask).
+    ///
+    /// # Panics
+    /// When another thread panicked while holding the record.
+    #[must_use]
+    pub fn cursor_of(&self, target: DrawTarget) -> Cursor {
+        self.cursors
+            .lock()
+            .expect("fake lock")
+            .get(&target)
+            .copied()
+            .unwrap_or_default()
     }
 
     /// The texts the host set so far, in order.
@@ -187,7 +202,15 @@ impl EngineDraw for FakeEngineDraw {
         Ok(())
     }
 
+    fn set_cursor(&self, target: DrawTarget, cursor: Cursor) {
+        self.cursors
+            .lock()
+            .expect("fake lock")
+            .insert(target, cursor);
+    }
+
     fn forget(&self, target: DrawTarget) {
+        self.cursors.lock().expect("fake lock").remove(&target);
         self.client.lock().expect("fake lock").remove(&target);
         self.trusted.lock().expect("fake lock").remove(&target);
     }

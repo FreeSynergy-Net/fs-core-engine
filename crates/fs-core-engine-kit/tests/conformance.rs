@@ -52,6 +52,8 @@ impl EngineDraw for Counting {
             bytes: vec![n],
         })
     }
+    fn set_cursor(&self, _t: DrawTarget, _c: fs_core_engine::Cursor) {}
+
     fn set_text(
         &self,
         _t: DrawTarget,
@@ -113,6 +115,8 @@ impl EngineDraw for RootOnly {
             self.0.draw(target, scene)
         }
     }
+    fn set_cursor(&self, _t: DrawTarget, _c: fs_core_engine::Cursor) {}
+
     fn set_text(
         &self,
         _t: DrawTarget,
@@ -183,6 +187,8 @@ impl EngineDraw for SharedAcrossWindows {
             .push(self.closed.load(std::sync::atomic::Ordering::SeqCst));
         Ok(frame)
     }
+    fn set_cursor(&self, _t: DrawTarget, _c: fs_core_engine::Cursor) {}
+
     fn set_text(
         &self,
         _t: DrawTarget,

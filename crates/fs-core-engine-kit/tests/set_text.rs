@@ -38,3 +38,17 @@ fn a_text_over_the_ceiling_is_refused_and_not_recorded() {
     assert_eq!(refusal.code(), SceneCode::TextTooLong);
     assert_eq!(engine.texts_set(), []);
 }
+
+#[test]
+fn the_cursor_asked_for_is_kept_per_target_and_forgotten_with_it() {
+    use fs_core_engine::Cursor;
+    let engine = FakeEngineDraw::new();
+    assert_eq!(engine.cursor_of(DrawTarget(1)), Cursor::Default);
+    engine.set_cursor(DrawTarget(1), Cursor::ResizeHorizontal);
+    engine.set_cursor(DrawTarget(2), Cursor::Text);
+    assert_eq!(engine.cursor_of(DrawTarget(1)), Cursor::ResizeHorizontal);
+    assert_eq!(engine.cursor_of(DrawTarget(2)), Cursor::Text);
+    engine.forget(DrawTarget(1));
+    assert_eq!(engine.cursor_of(DrawTarget(1)), Cursor::Default);
+    assert_eq!(engine.cursor_of(DrawTarget(2)), Cursor::Text);
+}

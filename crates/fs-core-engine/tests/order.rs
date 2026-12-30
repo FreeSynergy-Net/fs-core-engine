@@ -50,6 +50,7 @@ impl EngineDraw for Recording {
     ) -> Result<(), SceneRefusal> {
         Ok(())
     }
+    fn set_cursor(&self, _target: DrawTarget, _cursor: fs_core_engine::Cursor) {}
     fn deliver_client(&self, _target: DrawTarget) -> Vec<SceneEvent> {
         Vec::new()
     }

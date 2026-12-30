@@ -16,6 +16,7 @@
 #![deny(missing_docs)]
 #![warn(clippy::pedantic)]
 
+mod cursor;
 mod draw;
 mod edit;
 mod edit_host;
@@ -34,6 +35,7 @@ mod trusted;
 mod window;
 mod window_size;
 
+pub use cursor::Cursor;
 pub use draw::{
     DrawStep, DrawTarget, EngineCapabilities, EngineDraw, Frame, FrameFormat, MaxSize, draw_order,
 };

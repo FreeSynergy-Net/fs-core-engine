@@ -235,3 +235,29 @@ fn a_context_request_routes_like_a_press_by_its_position_and_never_into_the_trus
         Routed::Trusted(TrustedEvent { node, .. }) if node == TrustedNodeId::SAFE_ZONE
     ));
 }
+
+#[test]
+fn a_double_click_routes_like_a_press_by_its_position() {
+    let scene = client_scene();
+    let at = Point { x: 50, y: 30 };
+    let click = RawInput {
+        position: Some(at),
+        gesture: Gesture::DoubleClick(at),
+    };
+    assert_eq!(
+        route_input(&scene, click),
+        Routed::Client(SceneEvent {
+            node: NodeId::new(2),
+            gesture: Gesture::DoubleClick(at)
+        })
+    );
+    let zone = Point { x: 50, y: 5 };
+    let on_zone = RawInput {
+        position: Some(zone),
+        gesture: Gesture::DoubleClick(zone),
+    };
+    assert!(matches!(
+        route_input(&scene, on_zone),
+        Routed::Trusted(TrustedEvent { node, .. }) if node == TrustedNodeId::SAFE_ZONE
+    ));
+}

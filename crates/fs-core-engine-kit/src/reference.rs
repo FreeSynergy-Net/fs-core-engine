@@ -118,6 +118,8 @@ impl EngineDraw for ReferenceEngine {
         Ok(())
     }
 
+    fn set_cursor(&self, _target: DrawTarget, _cursor: fs_core_engine::Cursor) {}
+
     fn deliver_client(&self, target: DrawTarget) -> Vec<SceneEvent> {
         self.queues
             .lock()

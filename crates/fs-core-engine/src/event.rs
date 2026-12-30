@@ -31,6 +31,10 @@ pub enum Gesture {
     /// the menu opens. The engine maps its own input to this one gesture, so no button name of a toolkit enters the contract; a node that
     /// has no menu ignores it, the host decides what a menu holds (a table head: add column, hide column).
     ContextRequest(Point),
+    /// The second press of a quick pair on the same spot (the engine counts the time and the distance with the settings of its system, the
+    /// host only sees the result): a double click, for example on a column border for the best fit. It comes AFTER the `Press` and
+    /// `Release` of that second press, so a host that ignores it sees the same events as before; it is positioned and routed like a press.
+    DoubleClick(Point),
     /// A scroll step.
     Scroll {
         /// Horizontal steps.

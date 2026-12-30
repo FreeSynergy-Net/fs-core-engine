@@ -8,6 +8,7 @@
 //!
 //! Written with AI help (Claude Sonnet 5.5).
 
+use crate::cursor::Cursor;
 use crate::edit::SetText;
 use crate::event::{SceneEvent, TrustedEvent};
 use crate::geometry::Geometry;
@@ -177,6 +178,11 @@ pub trait EngineDraw {
     /// `text-too-long` when the text is above `TEXT_MAX_BYTES_CEILING` (nothing is changed).
     fn set_text(&self, target: DrawTarget, node: NodeId, text: SetText)
     -> Result<(), SceneRefusal>;
+
+    /// The host asks the engine to show this pointer shape over the window of ONE target, until it asks for another (the host decides from the
+    /// `Move` gestures it got; the window starts with `Cursor::Default`). An engine without a pointer ignores it. An unknown target is a
+    /// no-op (no refusal, so the answer does not tell whether another window exists).
+    fn set_cursor(&self, target: DrawTarget, cursor: Cursor);
 
     /// The engine drops the queues and the state of ONE target (the window is gone). Afterwards `deliver_client` and `deliver_trusted`
     /// answer an empty list for it, the same as for a target that never existed. Forgetting an unknown target is a no-op (no refusal,

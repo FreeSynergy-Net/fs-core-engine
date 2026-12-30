@@ -27,6 +27,10 @@ pub enum Gesture {
     Release(Point),
     /// The pointer moved.
     Move(Point),
+    /// The node was asked for its context menu (the secondary pointer button went down, a long press, or the menu key) at this point, where
+    /// the menu opens. The engine maps its own input to this one gesture, so no button name of a toolkit enters the contract; a node that
+    /// has no menu ignores it, the host decides what a menu holds (a table head: add column, hide column).
+    ContextRequest(Point),
     /// A scroll step.
     Scroll {
         /// Horizontal steps.

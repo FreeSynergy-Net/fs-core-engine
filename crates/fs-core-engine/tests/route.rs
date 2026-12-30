@@ -207,3 +207,31 @@ fn an_edited_text_is_grabbed_by_an_open_prompt_like_typed_text() {
     );
     assert_eq!(routed, trusted_event(TrustedNodeId::PROMPT, edited));
 }
+
+#[test]
+fn a_context_request_routes_like_a_press_by_its_position_and_never_into_the_trusted_layer_over_a_client()
+ {
+    let scene = client_scene();
+    let at = Point { x: 50, y: 30 };
+    let request = RawInput {
+        position: Some(at),
+        gesture: Gesture::ContextRequest(at),
+    };
+    assert_eq!(
+        route_input(&scene, request),
+        Routed::Client(SceneEvent {
+            node: NodeId::new(2),
+            gesture: Gesture::ContextRequest(at)
+        })
+    );
+    // inside the safe zone the trusted layer keeps it, exactly like a press
+    let zone = Point { x: 50, y: 5 };
+    let on_zone = RawInput {
+        position: Some(zone),
+        gesture: Gesture::ContextRequest(zone),
+    };
+    assert!(matches!(
+        route_input(&scene, on_zone),
+        Routed::Trusted(TrustedEvent { node, .. }) if node == TrustedNodeId::SAFE_ZONE
+    ));
+}

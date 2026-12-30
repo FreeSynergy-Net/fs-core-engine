@@ -184,6 +184,14 @@ pub trait EngineDraw {
     /// no-op (no refusal, so the answer does not tell whether another window exists).
     fn set_cursor(&self, target: DrawTarget, cursor: Cursor);
 
+    /// The width in logical pixels (padding and the separator of the column head included) of the widest cell of ONE column of the grid
+    /// node `node`, as the engine drew it in the last scene of `target`; the host needs it for the best fit of a column, and only an engine
+    /// can measure text. `None` when the engine cannot measure, or the target, the node or the column does not exist (one answer for all,
+    /// so it does not tell which); the default is `None`, so an engine that does not measure stays as it is.
+    fn fit_width(&self, _target: DrawTarget, _node: NodeId, _column: u32) -> Option<u32> {
+        None
+    }
+
     /// The engine drops the queues and the state of ONE target (the window is gone). Afterwards `deliver_client` and `deliver_trusted`
     /// answer an empty list for it, the same as for a target that never existed. Forgetting an unknown target is a no-op (no refusal,
     /// so the answer does not tell whether the target existed); forgetting one target never touches another.

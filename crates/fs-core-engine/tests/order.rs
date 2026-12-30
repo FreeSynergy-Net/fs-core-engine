@@ -135,3 +135,16 @@ fn the_clip_precedes_every_client_step_and_is_absent_only_without_a_safe_zone() 
     let steps = draw_order(&without_zone);
     assert_eq!(steps, [DrawStep::Node(NodeId::new(1))]);
 }
+
+#[test]
+fn an_engine_that_does_not_measure_answers_none_for_the_fit_width_of_any_column() {
+    let engine = Recording {
+        steps: Mutex::new(Vec::new()),
+    };
+    for column in [0, 1, u32::MAX] {
+        assert_eq!(
+            engine.fit_width(DrawTarget(1), NodeId::new(1), column),
+            None
+        );
+    }
+}

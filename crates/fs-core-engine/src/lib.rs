@@ -43,7 +43,7 @@ pub use draw::{
     DrawStep, DrawTarget, EngineCapabilities, EngineDraw, Frame, FrameFormat, MaxSize, draw_order,
 };
 pub use edit::{
-    ByteRange, EditRefusal, Edited, INSERT_MAX_BYTES, MAX_BYTES_SLOT, Revision, SetText,
+    ByteRange, EditRefusal, Edited, INSERT_MAX_BYTES, MAX_BYTES_SLOT, Revision, Selected, SetText,
     TEXT_MAX_BYTES_CEILING, TextChange, max_bytes_of,
 };
 pub use edit_host::{EditQueue, HostText};

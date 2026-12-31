@@ -53,7 +53,7 @@ fn contains(geometry: Geometry, point: Point) -> bool {
 fn is_text(gesture: &Gesture) -> bool {
     matches!(
         gesture,
-        Gesture::Key { .. } | Gesture::TextInput(_) | Gesture::Edited(_)
+        Gesture::Key { .. } | Gesture::TextInput(_) | Gesture::Edited(_) | Gesture::Selected(_)
     )
 }
 

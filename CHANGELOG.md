@@ -2,6 +2,10 @@
 
 Version = tag; all crates of the workspace carry the same version.
 
+## Unreleased
+
+- **Added, BREAKING once (caret and selection report): the gesture `Gesture::Selected(Selected)`, and `Gesture` is now `#[non_exhaustive]`** (a later gesture is an addition; every exhaustive `match` on `Gesture` needs a wildcard arm). `Selected { base: Revision, cursor, selection: Option<ByteRange> }` reports a cursor or selection move WITHOUT a change of the text (arrow keys, a click, a shift or pointer selection); an empty selection is `None` (`Selected::new`). The engine sends it only for a move the person made (never an echo of `SetText`), at most one per node per frame, and none in a frame that has an `Edited`; a masked field never sends it (`EditQueue::selected(masked, cursor, selection)` builds it by these rules, to call before `take`). The host checks it with `HostText::check_selected` (stale revision, offsets on character boundaries inside the text) and may ignore it. Rows: `tests/selected.rs`. Card: conformance rows for an engine in the kit. Written with AI help (Claude Sonnet 5.5).
+
 ## 0.2.1
 
 Released 31.12.2026. Additive only (a provided port method, a checked value, two new refusal codes): every consumer of `^0.2.0` keeps resolving. Written with AI help (Claude Sonnet 5.5).

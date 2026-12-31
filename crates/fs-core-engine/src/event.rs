@@ -5,7 +5,7 @@
 //!
 //! Written with AI help (Claude Sonnet 5.5).
 
-use crate::edit::Edited;
+use crate::edit::{Edited, Selected};
 use crate::names::{DisplayText, KeyName};
 use crate::node::{NodeId, TrustedNodeId};
 
@@ -18,8 +18,10 @@ pub struct Point {
     pub y: i32,
 }
 
-/// What happened to a node.
+/// What happened to a node. The enum is `#[non_exhaustive]`: a later gesture is an addition, so a `match` needs a wildcard arm (a gesture
+/// the reader does not know is not acted on).
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Gesture {
     /// The pointer went down.
     Press(Point),
@@ -54,6 +56,10 @@ pub enum Gesture {
     TextInput(DisplayText),
     /// The text of an editable node changed (the engine keeps the editing, the host keeps the text; see [`Edited`]).
     Edited(Edited),
+    /// The cursor or the selection of an editable node moved without a change of its text (see [`Selected`]). The engine sends it only for a
+    /// move the person made (never as an echo of a text the host set), at most one per node per frame, and none in a frame that has an
+    /// [`Edited`] (that one carries the cursor and selection). A masked field never sends it. A host may ignore it.
+    Selected(Selected),
     /// The node got the focus.
     FocusIn,
     /// The node lost the focus.

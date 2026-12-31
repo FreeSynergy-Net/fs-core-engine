@@ -164,6 +164,41 @@ impl fmt::Debug for Edited {
     }
 }
 
+/// The gesture of a moved cursor or selection WITHOUT a change of the text (arrow keys, a click, a selection by shift or the pointer). It
+/// names the revision the offsets are about and carries offsets only, never text, so its print is safe for every field it can come from.
+/// A selection that is empty is `None` (the cursor says where it is).
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub struct Selected {
+    /// The revision of the text the offsets are about.
+    pub base: Revision,
+    /// The cursor (a byte offset).
+    pub cursor: usize,
+    /// The selection, when there is one (never an empty range).
+    pub selection: Option<ByteRange>,
+}
+
+impl Selected {
+    /// The report of the cursor and the selection on the text of revision `base`; an empty selection becomes `None`.
+    #[must_use]
+    pub fn new(base: Revision, cursor: usize, selection: Option<ByteRange>) -> Self {
+        Self {
+            base,
+            cursor,
+            selection: selection.filter(|range| range.start() != range.end()),
+        }
+    }
+}
+
+impl fmt::Debug for Selected {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            f,
+            "Selected({:?}, cursor {}, {:?})",
+            self.base, self.cursor, self.selection
+        )
+    }
+}
+
 /// What the host sets: a whole new text, with the revision it has now and, when it knows it, the cursor.
 #[derive(Clone, PartialEq, Eq)]
 pub struct SetText {

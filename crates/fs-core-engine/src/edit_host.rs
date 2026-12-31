@@ -8,8 +8,8 @@
 use std::fmt;
 
 use crate::edit::{
-    ByteRange, EditRefusal, Edited, INSERT_MAX_BYTES, Revision, SetText, TEXT_MAX_BYTES_CEILING,
-    TextChange,
+    ByteRange, EditRefusal, Edited, INSERT_MAX_BYTES, Revision, Selected, SetText,
+    TEXT_MAX_BYTES_CEILING, TextChange,
 };
 
 fn offset_ok(text: &str, at: usize) -> Result<(), EditRefusal> {
@@ -104,6 +104,23 @@ impl HostText {
         Ok(())
     }
 
+    /// Checks a moved cursor or selection: it must be about this revision and lie on character boundaries inside the text. Nothing is
+    /// kept; the host decides what to do with a good one.
+    ///
+    /// # Errors
+    /// `StaleBase` for another revision, `CursorBad` or `NotCharBoundary` for an offset.
+    pub fn check_selected(&self, selected: &Selected) -> Result<(), EditRefusal> {
+        if selected.base != self.revision {
+            return Err(EditRefusal::StaleBase);
+        }
+        offset_ok(&self.text, selected.cursor)?;
+        if let Some(range) = selected.selection {
+            offset_ok(&self.text, range.start())?;
+            offset_ok(&self.text, range.end())?;
+        }
+        Ok(())
+    }
+
     /// Sets a new text (a load, an undo from the versions, a resync after a refusal): bumps the revision, starts the steps at 0 and answers
     /// the order for the engine. Refused when the text is over the limit.
     ///
@@ -177,6 +194,19 @@ impl EditQueue {
             return;
         }
         self.changes.push(change);
+    }
+
+    /// The report of a cursor or selection moved by the person in this frame, to call BEFORE [`EditQueue::take`]: `None` when the field is
+    /// masked (a masked field reports no position), when a change waits (the `Edited` of that change carries the cursor and the selection,
+    /// so `Edited` wins), and never for a text the host set (call it only for moves of the person's input).
+    #[must_use]
+    pub fn selected(
+        &self,
+        masked: bool,
+        cursor: usize,
+        selection: Option<ByteRange>,
+    ) -> Option<Selected> {
+        (!masked && self.changes.is_empty()).then(|| Selected::new(self.base, cursor, selection))
     }
 
     /// The gestures of the frame, in order, and the queue is empty again. Every change but the last has its cursor at the end of what it

@@ -67,6 +67,8 @@ pub enum SceneCode {
     ClipboardUnsupported,
     /// `{what}`: a copied text has a NUL character (`nul`) or is above its ceiling (`too-long`).
     ClipTextBad,
+    /// `{count, ceiling}`: a node has more parts entries than its bound, or the scene has more than the scene bound.
+    PartsTooMany,
 }
 
 impl ErrorCode for SceneCode {
@@ -98,6 +100,7 @@ impl ErrorCode for SceneCode {
         Self::TargetNotYours,
         Self::ClipboardUnsupported,
         Self::ClipTextBad,
+        Self::PartsTooMany,
     ];
 
     fn as_str(self) -> &'static str {
@@ -128,6 +131,7 @@ impl ErrorCode for SceneCode {
             Self::TargetNotYours => "target-not-yours",
             Self::ClipboardUnsupported => "clipboard-unsupported",
             Self::ClipTextBad => "clip-text-bad",
+            Self::PartsTooMany => "parts-too-many",
         }
     }
 }

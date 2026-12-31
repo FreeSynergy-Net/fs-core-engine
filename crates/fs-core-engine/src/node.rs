@@ -97,7 +97,9 @@ impl NodeState {
     }
 }
 
-/// The value of one slot: already bound and displayed. There is no record id and no reference in it.
+/// The value of one slot: already bound and displayed. There is no record id and no reference in it. Non-exhaustive: a reader that does not
+/// know a kind (a later one) treats the slot as not drawn.
+#[non_exhaustive]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum SlotValue {
     /// A displayed text.
@@ -112,6 +114,8 @@ pub enum SlotValue {
     List(Vec<Node>),
     /// A secret: shown as dots, carries no content and no length.
     Masked,
+    /// The parts of the block of the node, for the outline mode (an engine without it draws nothing of it).
+    Parts(Vec<crate::parts::PartOutline>),
 }
 
 /// A named slot of a node.

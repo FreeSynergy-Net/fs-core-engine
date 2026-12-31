@@ -192,13 +192,14 @@ impl Scene {
     /// within the bounds.
     ///
     /// # Errors
-    /// `client-node-in-trusted-range`, `trusted-node-in-client-tree`, `node-id-twice`, `scene-too-deep`, `scene-too-large` or
-    /// `node-too-wide`.
+    /// `client-node-in-trusted-range`, `trusted-node-in-client-tree`, `node-id-twice`, `scene-too-deep`, `scene-too-large`,
+    /// `node-too-wide` or `parts-too-many`.
     pub fn check_with(&self, bounds: &SceneBounds) -> Result<(), SceneRefusal> {
         Walk {
             bounds,
             seen: HashSet::new(),
         }
-        .visit(&self.root, 1)
+        .visit(&self.root, 1)?;
+        crate::parts::check_parts(&self.root)
     }
 }

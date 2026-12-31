@@ -2,7 +2,7 @@
 
 The FreeSynergy display engines: the parent of the engine host, the ONE engine contract and the conformance rows. Engines depend on this repo only; the compositor is the caller.
 
-State of this tree (version 0.2.1): the draw contract and its test kit exist.
+State of this tree (version 0.3.0): the draw contract and its test kit exist.
 
 1. `fs-core-engine`: the draw contract: the scene of a window (bound, displayed values only), its trusted layer and the engine draw port `EngineDraw`.
 2. `fs-core-engine-kit`: fakes of the contract for tests and the conformance rows (dev-dependency only).

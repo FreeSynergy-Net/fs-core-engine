@@ -16,21 +16,21 @@ checksum = "628189526e8adb6be1f9bb05376d7df9224056e7ac1c6e70ba7dc2a04533f9cd"
 
 [[package]]
 name = "fs-core-engine"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "fs-core-code",
 ]
 
 [[package]]
 name = "fs-core-engine-kit"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "fs-core-engine",
 ]
 
 [[package]]
 name = "fs-core-engine-theme"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "fs-core-engine",
  "toml",

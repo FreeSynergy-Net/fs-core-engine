@@ -103,6 +103,9 @@ fn count(node: &Node, total: &mut usize) -> Result<(), SceneRefusal> {
             _ => {}
         }
     }
+    for child in &node.children {
+        count(child, total)?;
+    }
     Ok(())
 }
 

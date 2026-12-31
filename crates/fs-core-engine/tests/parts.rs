@@ -54,6 +54,35 @@ fn a_scene_over_the_scene_bound_is_refused_even_when_no_node_is_over_its_own() {
 }
 
 #[test]
+fn a_child_node_over_its_own_bound_is_refused_at_any_depth() {
+    let deep = |entries: usize| {
+        let leaf = with_parts(node(3, "grid"), many(entries));
+        scene(node(1, "window").with_child(node(2, "panel").with_child(leaf)))
+    };
+    assert!(deep(PARTS_PER_NODE_MAX).check().is_ok());
+    assert_eq!(
+        deep(PARTS_PER_NODE_MAX + 1).check().unwrap_err().code(),
+        SceneCode::PartsTooMany
+    );
+}
+
+#[test]
+fn parts_on_nested_children_count_toward_the_scene_bound() {
+    // 17 panels of 64 entries each, one level below a wrapper: 1088 > 1024
+    let build = |panels: u64| {
+        let wrapper = (0..panels)
+            .map(|n| with_parts(node(20 + n, "grid"), many(PARTS_PER_NODE_MAX)))
+            .fold(node(2, "wrapper"), Node::with_child);
+        scene(node(1, "window").with_child(wrapper))
+    };
+    assert!(build(16).check().is_ok());
+    assert_eq!(
+        build(17).check().unwrap_err().code(),
+        SceneCode::PartsTooMany
+    );
+}
+
+#[test]
 fn a_rect_is_clamped_to_the_node_box_and_an_entry_outside_is_dropped() {
     // the node box is 100 x 40
     let grid = with_parts(

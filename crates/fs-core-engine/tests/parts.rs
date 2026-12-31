@@ -9,8 +9,8 @@ mod common;
 
 use common::{node, scene};
 use fs_core_engine::{
-    BlockName, DisplayText, DrawStep, Geometry, Node, PARTS_PER_NODE_MAX, PARTS_PER_SCENE_MAX,
-    PartOutline, SceneCode, SlotName, SlotValue, draw_order, parts_of,
+    BlockName, DisplayText, Geometry, Node, PARTS_PER_NODE_MAX, PARTS_PER_SCENE_MAX, PartOutline,
+    SceneCode, SlotName, SlotValue, draw_order, parts_of,
 };
 
 fn part(name: &str, rect: (i32, i32, u32, u32)) -> PartOutline {
@@ -83,11 +83,6 @@ fn the_parts_are_no_nodes_the_draw_order_never_walks_them() {
     let with = scene(with_parts(node(1, "grid"), many(3)));
     let without = scene(node(1, "grid"));
     assert_eq!(draw_order(&with), draw_order(&without));
-    assert!(
-        draw_order(&with)
-            .iter()
-            .all(|step| matches!(step, DrawStep::Node(_) | DrawStep::TrustedPrompt | _))
-    );
 }
 
 #[test]

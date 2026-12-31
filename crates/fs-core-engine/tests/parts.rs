@@ -127,5 +127,5 @@ fn the_parts_are_no_nodes_the_draw_order_never_walks_them() {
 
 #[test]
 fn a_node_without_the_slot_has_no_parts() {
-    assert!(parts_of(&node(1, "grid")).is_empty());
+    assert_eq!(parts_of(&node(1, "grid")).len(), 0);
 }

@@ -83,6 +83,17 @@ fn parts_on_nested_children_count_toward_the_scene_bound() {
 }
 
 #[test]
+fn a_second_parts_slot_on_one_node_is_refused() {
+    let one = with_parts(node(1, "grid"), many(2));
+    assert!(scene(one.clone()).check().is_ok());
+    let two = with_parts(one, many(2));
+    assert_eq!(
+        scene(two).check().unwrap_err().code(),
+        SceneCode::PartsTooMany
+    );
+}
+
+#[test]
 fn a_rect_is_clamped_to_the_node_box_and_an_entry_outside_is_dropped() {
     // the node box is 100 x 40
     let grid = with_parts(

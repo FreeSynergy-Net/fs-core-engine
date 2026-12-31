@@ -76,17 +76,22 @@ pub fn parts_of(node: &Node) -> Vec<(BlockName, Geometry, DisplayText)> {
 /// The bound check of a whole tree.
 ///
 /// # Errors
-/// `parts-too-many` (with `count`, `ceiling`) for a node with more than [`PARTS_PER_NODE_MAX`] entries or a scene with more than
-/// [`PARTS_PER_SCENE_MAX`].
+/// `parts-too-many` (with `count`, `ceiling`) for a node with more than [`PARTS_PER_NODE_MAX`] entries, a node with a second `Parts` slot
+/// (ceiling 1: only the first is read, so a second would escape the bound), or a scene with more than [`PARTS_PER_SCENE_MAX`].
 pub(crate) fn check_parts(root: &Node) -> Result<(), SceneRefusal> {
     let mut total = 0usize;
     count(root, &mut total)
 }
 
 fn count(node: &Node, total: &mut usize) -> Result<(), SceneRefusal> {
+    let mut slots = 0usize;
     for slot in &node.slots {
         match &slot.value {
             SlotValue::Parts(entries) => {
+                slots += 1;
+                if slots > 1 {
+                    return Err(too_many(slots, 1));
+                }
                 if entries.len() > PARTS_PER_NODE_MAX {
                     return Err(too_many(entries.len(), PARTS_PER_NODE_MAX));
                 }

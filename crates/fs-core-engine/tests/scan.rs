@@ -91,7 +91,8 @@ fn a_secret_is_only_masked() {
             "Flag(bool),",
             "Picture(PictureName),",
             "List(Vec<Node>),",
-            "Masked,"
+            "Masked,",
+            "Parts(Vec<crate::parts::PartOutline>),"
         ]
     );
     assert!(variants.contains(&"Masked,"));

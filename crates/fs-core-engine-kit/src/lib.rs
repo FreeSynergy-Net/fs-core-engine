@@ -13,6 +13,7 @@ pub mod fake_draw;
 pub mod fake_engine_host;
 mod look_row;
 pub mod reference;
+mod selected_row;
 
 pub use conformance::{Outcome, Report, Row, run_engine, scene_of};
 pub use fake_draw::{FAKE_FRAME_BYTES, FakeEngineDraw};

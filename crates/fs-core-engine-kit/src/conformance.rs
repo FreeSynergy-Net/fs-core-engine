@@ -95,7 +95,7 @@ pub(crate) fn draw(
     engine.draw(DrawTarget(target), checked)
 }
 
-/// Runs the rows E1, E3, E4, E5, E7, E8 and E9 against the engine. The engine is asked to draw every block it names, at sizes below its maximum.
+/// Runs the rows E1, E3, E4, E5, E7, E8, E9 and E10 against the engine. The engine is asked to draw every block it names, at sizes below its maximum.
 ///
 /// A scene of a block with no slots must draw (a drawer shows what it has): that is part of E1.
 ///
@@ -151,7 +151,7 @@ pub fn run_engine(engine: &dyn EngineDraw) -> Report {
     report.put("E1", e1);
 
     let Some(first) = blocks.first() else {
-        for name in ["E3", "E4", "E5", "E8"] {
+        for name in ["E3", "E4", "E5", "E8", "E9", "E10"] {
             report.put(name, Outcome::NotRun("the engine names no block".into()));
         }
         report.put("E7", e7(engine));
@@ -209,6 +209,7 @@ pub fn run_engine(engine: &dyn EngineDraw) -> Report {
     report.put("E7", e7(engine));
     report.put("E8", e8(engine, first));
     report.put("E9", crate::look_row::e9(engine, first));
+    report.put("E10", crate::selected_row::e10(engine, first));
     report
 }
 

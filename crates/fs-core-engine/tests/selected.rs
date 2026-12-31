@@ -79,6 +79,12 @@ fn the_host_refuses_a_stale_or_a_bad_report() {
         host.check_selected(&Selected::new(old, 0, Some(range(0, 99)))),
         Err(EditRefusal::CursorBad)
     );
+    let empty = Selected {
+        base: old,
+        cursor: 1,
+        selection: Some(ByteRange::at(1)),
+    };
+    assert_eq!(host.check_selected(&empty), Err(EditRefusal::RangeBad));
     host.replace("new", None).expect("a text");
     assert_eq!(
         host.check_selected(&Selected::new(old, 0, None)),

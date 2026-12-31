@@ -108,13 +108,16 @@ impl HostText {
     /// kept; the host decides what to do with a good one.
     ///
     /// # Errors
-    /// `StaleBase` for another revision, `CursorBad` or `NotCharBoundary` for an offset.
+    /// `StaleBase` for another revision, `RangeBad` for an empty selection (it must be `None`), `CursorBad` or `NotCharBoundary` for an offset.
     pub fn check_selected(&self, selected: &Selected) -> Result<(), EditRefusal> {
         if selected.base != self.revision {
             return Err(EditRefusal::StaleBase);
         }
         offset_ok(&self.text, selected.cursor)?;
         if let Some(range) = selected.selection {
+            if range.start() == range.end() {
+                return Err(EditRefusal::RangeBad);
+            }
             offset_ok(&self.text, range.start())?;
             offset_ok(&self.text, range.end())?;
         }

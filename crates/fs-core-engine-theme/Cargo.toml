@@ -10,6 +10,6 @@ rust-version.workspace = true
 publish = ["freesynergy"]
 
 [dependencies]
-fs-core-engine = { path = "../fs-core-engine", version = "0.3.0", registry = "freesynergy" }
+fs-core-engine = { path = "../fs-core-engine", version = "0.3.1", registry = "freesynergy" }
 # The data file of an engine profile (TOML, foreign parser unchanged).
 toml = { version = "1", default-features = false, features = ["std", "parse", "serde"] }

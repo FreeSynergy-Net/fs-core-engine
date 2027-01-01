@@ -2,7 +2,7 @@
 //! compositor that composes them and the engine that draws them. No new slot value exists: the blocks use Text, Number, Flag and Picture
 //! only. The host resolves units and the zoom and pan of a `canvas` into pixels, so the node geometry of a `canvas` is its viewport and
 //! each child node is one shape already placed inside it; an engine knows no zoom and no pan of a canvas. A `picture-view` is different:
-//! the engine scales and shifts the picture itself, with the bounds [`ZOOM_MIN_PERCENT`], [`ZOOM_MAX_PERCENT`] and [`PAN_MAX_PX`].
+//! the engine scales and shifts the picture itself, with the bounds [`ZOOM_MIN_PERCENT`], [`ZOOM_MAX_PERCENT`] and [`PAN_MAX_PX`]. [`PAN_MAX_PX`] is only the bound of the input: the engine also clamps the pan to the scaled picture.
 //!
 //! Slots of `shape`: `kind` (a [`ShapeKind`] word), `label` (Text, for kind `text`), `path` (Text, the grammar of [`crate::parse_path`], at
 //! most [`crate::TEXT_MAX`] bytes), `fill` and `stroke` (Text, the NAME of a look token, never a colour value), `selected` (Flag). A token

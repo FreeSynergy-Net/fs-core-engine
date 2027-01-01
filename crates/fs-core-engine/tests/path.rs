@@ -6,7 +6,9 @@
 //! Written with AI help (Claude Sonnet 5.5).
 
 use fs_core_code::Param;
-use fs_core_engine::{PATH_COMMANDS_MAX, PathCommand, SceneCode, parse_path};
+use fs_core_engine::{
+    DisplayText, PATH_COMMANDS_MAX, PathCommand, SceneCode, TEXT_MAX, parse_path,
+};
 
 fn offset_of(text: &str) -> u64 {
     let refused = parse_path(text).unwrap_err();
@@ -75,4 +77,21 @@ fn the_command_bound_holds() {
     assert_eq!(parse_path(&at_bound).unwrap().len(), PATH_COMMANDS_MAX);
     let past = format!("{at_bound} Z");
     assert_eq!(offset_of(&past), u64::try_from(at_bound.len() + 1).unwrap());
+}
+
+#[test]
+fn the_text_bound_of_the_slot_comes_before_the_parser() {
+    // A path reaches the parser only through a Text slot, and a text past TEXT_MAX never becomes one.
+    let longest_ok = "M 0 0 ".to_owned() + &"Z ".repeat((TEXT_MAX - 6) / 2);
+    assert!(longest_ok.len() <= TEXT_MAX);
+    assert!(DisplayText::new(&longest_ok).is_ok());
+    assert_eq!(
+        offset_of(&longest_ok),
+        u64::try_from(6 + 2 * (PATH_COMMANDS_MAX - 1)).unwrap()
+    );
+    let too_long = "M".repeat(TEXT_MAX + 1);
+    assert_eq!(
+        DisplayText::new(&too_long).unwrap_err().code(),
+        SceneCode::TextTooLong
+    );
 }

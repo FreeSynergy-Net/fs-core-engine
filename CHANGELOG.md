@@ -2,6 +2,10 @@
 
 Version = tag; all crates of the workspace carry the same version.
 
+## Unreleased
+
+- **Added (additive, no break): the blocks `canvas`, `shape` and `picture-view` get one spelling.** `CANVAS`, `SHAPE` and `PICTURE_VIEW` are the block names; `ShapeKind` (rect, ellipse, diamond, line, path, text, group; an unknown word reads as `ShapeKind::Unknown`, a placeholder tile, never a refusal) and `PictureFit` (fit, fill, actual; unknown reads as fit) are the closed words of the slots `kind` and `fit`. No new slot value: the blocks use Text, Number, Flag and Picture; a `path` text is bounded by `TEXT_MAX` like every Text slot; `fill` and `stroke` name look tokens, never colour values; zoom and pan are resolved by the host, so the node geometry of a `canvas` is its viewport and each child node is a placed shape. Rows: `tests/shapes.rs`. Written with AI help (Claude Sonnet 5.5).
+
 ## 0.3.0
 
 Released 31.12.2026 with the tag `v0.3.0`. BREAKING for every engine and every exhaustive `match` on `Gesture` or `SlotValue`: both are now `#[non_exhaustive]` (a match needs a wildcard arm; later gestures and slot kinds are additions) and carry one new member each (`Gesture::Selected`, `SlotValue::Parts`). Every engine and the compositor move to `^0.3.0` in one wave. Written with AI help (Claude Sonnet 5.5).

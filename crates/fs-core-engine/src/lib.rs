@@ -31,6 +31,7 @@ mod refusal;
 mod route;
 mod scene;
 mod scene_tokens;
+mod shapes;
 mod shared;
 mod token_value;
 mod tokens;
@@ -66,6 +67,7 @@ pub use scene::{
     WIDTH_CODE_CEILING,
 };
 pub use scene_tokens::{SceneToken, SceneTokenSet};
+pub use shapes::{CANVAS, PICTURE_VIEW, PictureFit, SHAPE, ShapeKind};
 pub use token_value::{NUMBER_MAX, PostEffect, TokenValue};
 pub use tokens::{LENGTH_MAX_PX, Token, TokenKind, TokenSet};
 pub use trusted::{AiMark, ConnectionAudience, FrameFace, PromptFace, PromptKind, TrustedLayer};

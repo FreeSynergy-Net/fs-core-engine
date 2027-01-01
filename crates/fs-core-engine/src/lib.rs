@@ -26,6 +26,7 @@ mod geometry;
 mod names;
 mod node;
 mod parts;
+mod path;
 mod profile;
 mod refusal;
 mod route;
@@ -59,6 +60,7 @@ pub use node::{
     Node, NodeId, NodeState, Slot, SlotValue, StateFlag, TRUSTED_RANGE_START, TrustedNodeId,
 };
 pub use parts::{PARTS_PER_NODE_MAX, PARTS_PER_SCENE_MAX, PartOutline, parts_of};
+pub use path::{PATH_COMMANDS_MAX, PathCommand, parse_path};
 pub use profile::{Capability, EngineProfile, Shown};
 pub use refusal::{EngineFailure, SceneCode, SceneRefusal, engine_failed, refuse};
 pub use route::{RawInput, Routed, cursor_at, route_input};
@@ -67,7 +69,10 @@ pub use scene::{
     WIDTH_CODE_CEILING,
 };
 pub use scene_tokens::{SceneToken, SceneTokenSet};
-pub use shapes::{CANVAS, PICTURE_VIEW, PictureFit, SHAPE, ShapeKind};
+pub use shapes::{
+    CANVAS, PAN_MAX_PX, PICTURE_VIEW, PictureFit, SHAPE, ShapeKind, ZOOM_MAX_PERCENT,
+    ZOOM_MIN_PERCENT, pan_px, zoom_percent,
+};
 pub use token_value::{NUMBER_MAX, PostEffect, TokenValue};
 pub use tokens::{LENGTH_MAX_PX, Token, TokenKind, TokenSet};
 pub use trusted::{AiMark, ConnectionAudience, FrameFace, PromptFace, PromptKind, TrustedLayer};

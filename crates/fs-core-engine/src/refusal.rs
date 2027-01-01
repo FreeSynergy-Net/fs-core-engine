@@ -69,6 +69,8 @@ pub enum SceneCode {
     ClipTextBad,
     /// `{count, ceiling}`: a node has more parts entries than its bound, or the scene has more than the scene bound.
     PartsTooMany,
+    /// `{offset}`: the text of a shape path breaks the path grammar (or has too many commands) at this byte offset.
+    PathBad,
 }
 
 impl ErrorCode for SceneCode {
@@ -101,6 +103,7 @@ impl ErrorCode for SceneCode {
         Self::ClipboardUnsupported,
         Self::ClipTextBad,
         Self::PartsTooMany,
+        Self::PathBad,
     ];
 
     fn as_str(self) -> &'static str {
@@ -132,6 +135,7 @@ impl ErrorCode for SceneCode {
             Self::ClipboardUnsupported => "clipboard-unsupported",
             Self::ClipTextBad => "clip-text-bad",
             Self::PartsTooMany => "parts-too-many",
+            Self::PathBad => "path-bad",
         }
     }
 }

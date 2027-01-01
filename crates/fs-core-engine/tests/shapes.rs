@@ -5,7 +5,10 @@
 //!
 //! Written with AI help (Claude Sonnet 5.5).
 
-use fs_core_engine::{CANVAS, PICTURE_VIEW, PictureFit, SHAPE, ShapeKind};
+use fs_core_engine::{
+    CANVAS, PAN_MAX_PX, PICTURE_VIEW, PictureFit, SHAPE, ShapeKind, ZOOM_MAX_PERCENT,
+    ZOOM_MIN_PERCENT, pan_px, zoom_percent,
+};
 
 #[test]
 fn every_shape_word_reads_back_to_itself() {
@@ -39,4 +42,23 @@ fn the_block_names_are_one_spelling() {
         (CANVAS, SHAPE, PICTURE_VIEW),
         ("canvas", "shape", "picture-view")
     );
+}
+
+#[test]
+fn zoom_is_clamped_to_its_bounds_and_never_refused() {
+    assert_eq!(zoom_percent(-5), ZOOM_MIN_PERCENT);
+    assert_eq!(zoom_percent(0), ZOOM_MIN_PERCENT);
+    assert_eq!(zoom_percent(100), 100);
+    assert_eq!(zoom_percent(6400), ZOOM_MAX_PERCENT);
+    assert_eq!(zoom_percent(6401), ZOOM_MAX_PERCENT);
+    assert_eq!(zoom_percent(i64::MAX), ZOOM_MAX_PERCENT);
+}
+
+#[test]
+fn pan_is_clamped_to_its_bound_in_both_directions() {
+    let limit = i32::try_from(PAN_MAX_PX).unwrap();
+    assert_eq!(pan_px(0), 0);
+    assert_eq!(pan_px(-12), -12);
+    assert_eq!(pan_px(i64::from(limit) + 1), limit);
+    assert_eq!(pan_px(i64::MIN), -limit);
 }

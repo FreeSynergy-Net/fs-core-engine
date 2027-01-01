@@ -1,12 +1,14 @@
 //! The blocks `canvas`, `shape` and `picture-view`: one spelling of their names and of the closed words of their text slots, for the
 //! compositor that composes them and the engine that draws them. No new slot value exists: the blocks use Text, Number, Flag and Picture
-//! only. The host resolves zoom, pan and units into pixels, so the node geometry of a `canvas` is its viewport and each child node is
-//! one shape already placed inside it; an engine knows no zoom and no pan.
+//! only. The host resolves units and the zoom and pan of a `canvas` into pixels, so the node geometry of a `canvas` is its viewport and
+//! each child node is one shape already placed inside it; an engine knows no zoom and no pan of a canvas. A `picture-view` is different:
+//! the engine scales and shifts the picture itself, with the bounds [`ZOOM_MIN_PERCENT`], [`ZOOM_MAX_PERCENT`] and [`PAN_MAX_PX`].
 //!
-//! Slots of `shape`: `kind` (a [`ShapeKind`] word), `label` (Text, for kind `text`), `path` (Text, the path commands of kind `path`, at most
-//! [`crate::TEXT_MAX`] bytes, the bound every Text slot has), `fill` and `stroke` (Text, the NAME of a look token, never a colour value),
-//! `selected` (Flag). Slots of `picture-view`: `picture` (Picture), `fit` (a [`PictureFit`] word), `zoom` (Number, percent), `pan-x` and
-//! `pan-y` (Number, pixels, resolved by the host).
+//! Slots of `shape`: `kind` (a [`ShapeKind`] word), `label` (Text, for kind `text`), `path` (Text, the grammar of [`crate::parse_path`], at
+//! most [`crate::TEXT_MAX`] bytes), `fill` and `stroke` (Text, the NAME of a look token, never a colour value), `selected` (Flag). A token
+//! name the look does not have draws the default look, never a refusal; `selected` is drawn as a mark (an outline or handles), never by a
+//! colour alone. Slots of `picture-view`: `picture` (Picture), `fit` (a [`PictureFit`] word), `zoom` (Number, whole percent) and `pan-x`,
+//! `pan-y` (Number, whole pixels).
 //!
 //! An unknown word is never a refusal: a `kind` the engine does not know reads as [`ShapeKind::Unknown`] (a placeholder tile) and a `fit`
 //! it does not know reads as [`PictureFit::Fit`].
@@ -23,6 +25,29 @@ pub const SHAPE: &str = "shape";
 
 /// The block name of a picture shown with a fit mode, a zoom and a pan.
 pub const PICTURE_VIEW: &str = "picture-view";
+
+/// The smallest zoom of a `picture-view`, in whole percent.
+pub const ZOOM_MIN_PERCENT: u32 = 1;
+
+/// The largest zoom of a `picture-view`, in whole percent.
+pub const ZOOM_MAX_PERCENT: u32 = 6400;
+
+/// The largest pan of a `picture-view` in either direction, in whole pixels.
+pub const PAN_MAX_PX: u32 = 65_536;
+
+/// Reads the slot `zoom` of a `picture-view`: the number clamped into `ZOOM_MIN_PERCENT..=ZOOM_MAX_PERCENT` (never a refusal).
+#[must_use]
+pub fn zoom_percent(value: i64) -> u32 {
+    let clamped = value.clamp(i64::from(ZOOM_MIN_PERCENT), i64::from(ZOOM_MAX_PERCENT));
+    u32::try_from(clamped).unwrap_or(ZOOM_MIN_PERCENT)
+}
+
+/// Reads the slot `pan-x` or `pan-y` of a `picture-view`: the pixels clamped to `-PAN_MAX_PX..=PAN_MAX_PX` (never a refusal).
+#[must_use]
+pub fn pan_px(value: i64) -> i32 {
+    let limit = i64::from(PAN_MAX_PX);
+    i32::try_from(value.clamp(-limit, limit)).unwrap_or(0)
+}
 
 /// The kind of a shape: the closed words of the slot `kind`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
